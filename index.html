@@ -29,6 +29,7 @@ header{background:var(--red);color:#fff;padding-block:22px 26px}
 #wT2 [aria-pressed=true]{background:var(--red);color:#fff}
 .pl>b small{font-size:.75em;font-weight:400;color:var(--soft);white-space:nowrap}
 .rg label{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pl>b .no{display:block;white-space:normal;color:var(--acc);font-weight:700;font-size:1.05em;line-height:1.2}
 #wLeft{font-weight:700;color:var(--acc);padding-block:10px;margin:0}
 h2{font-size:26px}
 button,input{font:inherit;color:inherit}
@@ -182,7 +183,7 @@ const DEF=[
 ].map(([id,name,neg,pts,qty,unit,k])=>({id,name,neg:!!neg,pts,qty,unit,free:k==='free',dbl:k==='dbl'}));
 // plays[id] = {c:[4 quantità], d:chi dichiara} oppure {m:[4 punteggi scritti a mano]}
 const fresh=()=>({v:3,names:['','','',''],on:false,hands:clone(DEF),plays:{}});
-// Wist: plays[giro] = {d:[4 dichiarate], f:[4 fatte] oppure null}; il giro n si gioca con n carte
+// Wist: plays[giro] = {d:[4 dichiarate], f:[4 fatte] oppure null, u:chi ha dichiarato per ultimo}; il giro n si gioca con n carte
 const RULES={n:1,p:2,m:2,last:13};
 const freshW=()=>({names:['','','',''],on:false,r:{...RULES},plays:{}});
 const DB={king:fresh(),wist:freshW()};
@@ -278,7 +279,7 @@ $('hP').addEventListener('input',e=>{ed.m[+e.target.id.slice(3)]=e.target.value;
 $('bMode').onclick=()=>{ed.manual=!ed.manual;if(ed.manual&&!ed.m)ed.m=score(edH(),{c:ed.c,d:ed.d});drawHand()};
 $('bSave').onclick=()=>{S.plays[ed.id]=ed.manual?{m:ed.m.map(num)}:{c:ed.c,d:ed.d};$('dHand').close();commit()};
 $('bClear').onclick=()=>{const prev=clone(S),n=edH().name;delete S.plays[ed.id];$('dHand').close();commit();toast(n+' azzerata',prev)};
-$('dHand').addEventListener('close',()=>ed=null);
+$('dHand').addEventListener('close',e=>{if(!e.target.open)ed=null});
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)G==='wist'?openRound(+b.dataset.h):openHand(b.dataset.h)});
 $('bNext').onclick=()=>G==='wist'?openRound(nextRound()):openHand(S.hands.find(h=>!S.plays[h.id]).id);
 
@@ -322,32 +323,44 @@ function drawWist(){
   $('bNext').hidden=!next; if(next)$('bNext').textContent=`${S.plays[next]?'Segna le fatte':'Segna le dichiarate'}: ${cards(next)}`;
 }
 function openRound(n){
-  const p=S.plays[n]; we={n,ph:p?'f':'d',d:p?[...p.d]:[0,0,0,0],f:p?[...(p.f||p.d)]:null};
+  const p=S.plays[n]; we={n,ph:p?'f':'d',d:p?[...p.d]:[null,null,null,null],u:p?.u??null,f:p?[...(p.f||p.d)]:null};
   drawRound();$('dWist').showModal();
 }
+const NON=['0','una','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici'];
+// il numero che l'ultimo non può dire: quello che porterebbe il totale pari alle carte del giro
+const forbid=()=>we.u==null?-1:we.n-sum(we.d.filter((_,i)=>i!==we.u));
 function drawRound(){
-  const {n,ph}=we, a=we[ph], tot=sum(a), left=n-tot;
+  const {n,ph}=we, a=we[ph], tot=sum(a), left=n-tot, miss=a.filter(v=>v==null).length, no=forbid(), bad=ph==='d'&&no>=0&&we.d[we.u]===no;
+  const under=i=>ph==='f'?` <small>dice ${we.d[i]}</small>`:i===we.u?`<small class="no">${no<0?'qualsiasi':'non '+NON[no]}</small>`:'';
   $('wH').textContent='Giro con '+cards(n);
   $('wT2').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.ph===ph);b.disabled=b.dataset.ph==='f'&&!S.plays[n]});
-  $('wP').innerHTML=a.map((v,i)=>`<div class="pl${xl(i)}"><b>${esc(nm(i))}${ph==='f'?` <small>dice ${we.d[i]}</small>`:''}</b><div class="st"><button data-i="${i}" data-d="-1" aria-label="Togli a ${esc(nm(i))}"${v>0?'':' disabled'}>−</button><span class="num">${v}</span><button data-i="${i}" data-d="1" aria-label="Aggiungi a ${esc(nm(i))}"${(ph==='d'?v<n:left>0)?'':' disabled'}>+</button></div><span class="num">${ph==='f'?sgn(wPts(n,we.d[i],v)):''}</span></div>`).join('');
-  $('wLeft').textContent=ph==='d'?`Dichiarate in tutto: ${tot} su ${n}`:left>0?`Da assegnare: ${left} su ${n}`:left<0?`${-left} di troppo: togline a qualcuno`:'Tutto assegnato';
-  $('wSave').disabled=ph==='f'&&left!==0;
+  $('wP').innerHTML=a.map((v,i)=>`<div class="pl${xl(i)}"><b>${esc(nm(i))}${under(i)}</b><div class="st"><button data-i="${i}" data-d="-1" aria-label="Togli a ${esc(nm(i))}"${v>0||ph==='d'?'':' disabled'}>−</button><span class="num">${v??'?'}</span><button data-i="${i}" data-d="1" aria-label="Aggiungi a ${esc(nm(i))}"${(ph==='d'?v<n:left>0)?'':' disabled'}>+</button></div><span class="num">${ph==='f'?sgn(wPts(n,we.d[i],v)):''}</span></div>`).join('');
+  $('wLeft').textContent=ph==='d'?(miss?`Dichiarate finora: ${tot} su ${n}. Premi − per dire zero, + per una o più.`:bad?`Attenzione: in tutto fanno ${n}, come le carte. ${nm(we.u)} non può dire ${NON[no]}.`:`Dichiarate in tutto: ${tot} su ${n}`):left>0?`Da assegnare: ${left} su ${n}`:left<0?`${-left} di troppo: togline a qualcuno`:'Tutto assegnato';
+  $('wSave').disabled=ph==='f'?left!==0:miss>0;
   $('wSave').textContent=ph==='d'?'Salva le dichiarate':'Salva le fatte';
   $('wClear').hidden=!S.plays[n];
 }
 $('wP').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  const i=+b.dataset.i,d=+b.dataset.d;we[we.ph][i]+=d;drawRound();
+  const i=+b.dataset.i,d=+b.dataset.d;const a=we[we.ph];
+  if(we.ph==='f')a[i]+=d;
+  else{
+    // «?» = non ha ancora dichiarato; da zero, − torna a «?»
+    a[i]=a[i]==null?(d>0?1:0):a[i]+d<0?null:a[i]+d;
+    const q=[0,1,2,3].filter(k=>a[k]==null);
+    if(q.length===1)we.u=q[0];else if(q.length>1)we.u=null;
+  }
+  drawRound();
   const q=x=>$('wP').querySelector(`[data-i="${i}"][data-d="${x}"]`);(q(d).disabled?q(-d):q(d)).focus();
 });
 $('wT2').addEventListener('click',e=>{const b=e.target.closest('button');if(b){we.ph=b.dataset.ph;drawRound()}});
 $('wSave').onclick=()=>{
   const old=S.plays[we.n];
-  S.plays[we.n]={d:[...we.d],f:we.ph==='f'?[...we.f]:old?.f||null};
+  S.plays[we.n]={d:[...we.d],u:we.u,f:we.ph==='f'?[...we.f]:old?.f||null};
   $('dWist').close();commit();
 };
 $('wClear').onclick=()=>{const prev=clone(S),n=we.n;delete S.plays[n];$('dWist').close();commit();toast('Giro con '+cards(n)+' azzerato',prev)};
-$('dWist').addEventListener('close',()=>we=null);
+$('dWist').addEventListener('close',e=>{if(!e.target.open)we=null});
 const RK=['n','p','m','last'];
 function drawRules(){RK.forEach(k=>$('r'+k).value=S.r[k])}
 $('rL').addEventListener('input',e=>{

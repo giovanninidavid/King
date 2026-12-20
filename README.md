@@ -13,6 +13,7 @@ Segnapunti per due giochi di carte, per quattro giocatori. Si passa da uno all'a
 ## Wist
 
 - 13 giri, da 1 a 13 carte: prima si segnano le mani dichiarate, poi quelle fatte
+- Quando tre hanno dichiarato, sotto il nome dell'ultimo compare il numero che non può dire
 - Chi indovina prende 1 punto per ogni carta del giro più 2 per ogni mano dichiarata
 - Chi sbaglia perde 2 punti per ogni mano di differenza
 - Ogni giro si può correggere; punti e numero di giri si cambiano da "Valori"
