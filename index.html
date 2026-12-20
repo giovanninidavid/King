@@ -48,7 +48,7 @@ input{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--line);b
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:20px 6px}
 .bar p{font-size:17px;font-weight:600;flex:1 1 220px}
 h3{font-size:21px;padding:20px 0 6px;color:var(--acc)}
-.row{width:100%;display:grid;grid-template-columns:minmax(0,1.9fr) repeat(4,minmax(0,1fr));gap:4px;align-items:center;min-height:54px;padding:7px 0;background:none;border-radius:0;border-top:1px solid var(--line);font-weight:400;text-align:right}
+.row{width:100%;display:grid;grid-template-columns:minmax(0,1.9fr) var(--c);gap:4px;align-items:center;min-height:54px;padding:7px 0;background:none;border-radius:0;border-top:1px solid var(--line);font-weight:400;text-align:right}
 .row:hover{background:var(--tint)}
 .row b{font-size:19px;text-align:left;font-weight:600;line-height:1.25}
 .row small{display:block;font-weight:400;color:var(--soft);font-size:16px}
@@ -67,12 +67,21 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .pl{grid-template-columns:minmax(0,1fr) 70px}.pl.m{grid-template-columns:56px minmax(0,1fr)}
 .pl>b{grid-column:1/-1}
 }
-.card.xl .n{font-size:clamp(42px,5vw,52px);line-height:1.05}
-.card.xl .num{font-size:clamp(64px,8vw,84px);line-height:.95}
-.row span.xl{font-size:30px}.row span.xl small{font-size:21px}
-.hd span.xl{font-size:26px}
-.pl.xl>b{font-size:34px;line-height:1.2}.pl.xl .num,.pl.xl input{font-size:32px}
-#hD .xl{font-size:28px}
+.card.xl .n{font-size:clamp(63px,7.5vw,78px);line-height:1.05}
+.card.xl .num{font-size:clamp(96px,12vw,126px);line-height:.95}
+.row span.xl{font-size:45px;line-height:1.1}.row span.xl small{font-size:31px}
+.hd span.xl{font-size:39px}
+.pl.xl{grid-template-columns:minmax(0,1fr) auto 100px}
+.pl.xl>b{font-size:51px;line-height:1.15}.pl.xl .num,.pl.xl input{font-size:48px}.pl.xl .st .num{width:64px}
+.pl.m.xl{grid-template-columns:minmax(0,1fr) 50px 150px}
+#hD .xl{font-size:42px;padding:4px}
+@media(min-width:641px){.cards{grid-template-columns:var(--c)}}
+@media(max-width:640px){
+.row{grid-template-columns:var(--c)}
+.cards:has(.xl){grid-template-columns:repeat(3,minmax(0,1fr))}
+.card.xl{grid-column:1/-1;order:-1}
+.pl.xl{grid-template-columns:minmax(0,1fr) 100px}.pl.m.xl{grid-template-columns:56px minmax(0,1fr)}
+}
 main{padding-bottom:48px;flex:1;width:100%}
 footer{background:#12212b;padding-block:22px}
 footer svg{display:block;width:min(248px,100%);height:auto;margin:auto}
@@ -181,6 +190,8 @@ function draw(){
   const tot=[0,0,0,0], done=S.hands.filter(h=>S.plays[h.id]);
   done.forEach(h=>score(h).forEach((v,i)=>tot[i]+=v));
   const max=Math.max(...tot);
+  // la colonna di chi ha il nome extra grande è più larga
+  document.body.style.setProperty('--c',[0,1,2,3].map(i=>`minmax(0,${xl(i)?1.7:1}fr)`).join(' '));
   $('cards').innerHTML=tot.map((t,i)=>`<div class="card${red(i)}${xl(i)}"><div class="s">${ico('s'+i)}${done.length?(t===max?ico('cr'):`<b>${1+tot.filter(x=>x>t).length}°</b>`):''}</div><div class="n">${esc(nm(i))}</div><div class="num">${fmt(t)}</div></div>`).join('');
   $('setup').hidden=S.on; $('game').hidden=!S.on; $('acts').hidden=!S.on;
   const next=S.hands.find(h=>!S.plays[h.id]);
