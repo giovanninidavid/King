@@ -2,8 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Segnapunti King</title>
-<meta name="claude:search" content="Segnapunti per il gioco di carte King a quattro giocatori. Si inseriscono i nomi, si segnano le mani negative, il domino, le quattro dichiarazioni e le prese senza briscola, e il totale progressivo si calcola da solo. Ogni mano si può correggere e i valori dei punti si possono cambiare. Fascia rossa con quattro carte da gioco, una per giocatore, e logo Giovannini Engineering Software in fondo. Scorekeeper, score tracker for the King card game.">
+<title>Segnapunti King e Wist</title>
+<meta name="claude:search" content="Segnapunti per due giochi di carte a quattro giocatori, King e Wist. Nel King si segnano le mani e il totale progressivo si calcola da solo; nel Wist si segnano le mani dichiarate e quelle fatte in ogni giro. Ogni punteggio si può correggere e i valori si possono cambiare. Fascia rossa con quattro carte da gioco, una per giocatore, e logo Giovannini Engineering Software in fondo. Scorekeeper for King and Whist, Oh Hell.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icona-180.png">
@@ -21,7 +21,15 @@ p{margin:0}
 .wrap{max-width:900px;margin:auto;padding-inline:16px}
 header{background:var(--red);color:#fff;padding-block:22px 26px}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
-h1{font-size:36px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#games button{font:800 30px/1 Rokkitt,Rockwell,Georgia,serif;min-height:50px}
+#games [aria-pressed=true]{background:#fff;color:#b80f2a;border-color:#fff}
+#wT2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#wT2 button{font-size:19px}
+#wT2 [aria-pressed=true]{background:var(--red);color:#fff}
+.pl>b small{font-size:.75em;font-weight:400;color:var(--soft);white-space:nowrap}
+.rg label{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+#wLeft{font-weight:700;color:var(--acc);padding-block:10px;margin:0}
 h2{font-size:26px}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;background:var(--tint)}
@@ -80,6 +88,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .row{grid-template-columns:var(--c)}
 .cards:has(.xl){grid-template-columns:repeat(3,minmax(0,1fr))}
 .card.xl{grid-column:1/-1;order:-1}
+.cards:has(.xl) .card:not(.xl) .n{margin-inline:-6px;font-size:23px}
 .pl.xl{grid-template-columns:minmax(0,1fr) 100px}.pl.m.xl{grid-template-columns:56px minmax(0,1fr)}
 }
 main{padding-bottom:48px;flex:1;width:100%}
@@ -124,7 +133,7 @@ dialog>p{color:var(--soft);margin-bottom:12px}
 </svg>
 
 <header><div class="wrap">
-  <div class="top"><h1>King</h1><div class="acts" id="acts">
+  <div class="top"><h1 class="sr">Segnapunti</h1><div class="acts" id="games"><button data-g="king">King</button><button data-g="wist">Wist</button></div><div class="acts" id="acts">
     <button id="bNames">Nomi</button><button id="bVals">Valori</button><button id="bNew">Nuova partita</button>
   </div></div>
   <div class="cards" id="cards"></div>
@@ -147,11 +156,18 @@ dialog>p{color:var(--soft);margin-bottom:12px}
 <dialog id="dVals" aria-labelledby="vT"><h2 id="vT">Valori dei punti</h2><p>Se cambi un valore, le mani già segnate si ricalcolano subito.</p><div id="vL"></div>
   <div class="foot"><button class="main" data-close>Fatto</button><button id="bReset">Valori iniziali</button></div>
 </dialog>
+<dialog id="dWist" aria-labelledby="wH"><h2 id="wH"></h2><div id="wT2"><button data-ph="d">Dichiarate</button><button data-ph="f">Fatte</button></div><div id="wP"></div><p id="wLeft" aria-live="polite"></p>
+  <div class="foot"><button class="main" id="wSave">Salva</button><button id="wClear">Azzera il giro</button><button data-close>Chiudi</button></div>
+</dialog>
+<dialog id="dRules" aria-labelledby="rT"><h2 id="rT">Punti del Wist</h2><p>Se cambi un valore, i giri già segnati si ricalcolano subito.</p>
+  <div class="rg" id="rL"><label>Chi indovina: punti per ogni carta del giro<input id="rn" inputmode="numeric" autocomplete="off"></label><label>Chi indovina: punti per ogni mano dichiarata<input id="rp" inputmode="numeric" autocomplete="off"></label><label>Chi sbaglia: punti tolti per ogni mano di differenza<input id="rm" inputmode="numeric" autocomplete="off"></label><label>Numero di giri (da 1 a 13)<input id="rlast" inputmode="numeric" autocomplete="off"></label></div>
+  <div class="foot"><button class="main" data-close>Fatto</button><button id="rReset">Valori iniziali</button></div>
+</dialog>
 <div id="toast" role="status" hidden><span id="tMsg"></span><button id="tUndo">Annulla</button></div>
 
 <script>
 {
-const $=i=>document.getElementById(i), KEY='king-v1';
+const $=i=>document.getElementById(i), KEYS={king:'king-v1',wist:'wist-v1'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clone=o=>JSON.parse(JSON.stringify(o));
 const fmt=n=>n<0?'−'+-n:String(n);
@@ -166,7 +182,11 @@ const DEF=[
 ].map(([id,name,neg,pts,qty,unit,k])=>({id,name,neg:!!neg,pts,qty,unit,free:k==='free',dbl:k==='dbl'}));
 // plays[id] = {c:[4 quantità], d:chi dichiara} oppure {m:[4 punteggi scritti a mano]}
 const fresh=()=>({v:3,names:['','','',''],on:false,hands:clone(DEF),plays:{}});
-let S=fresh(), ed=null, undo=null, timer;
+// Wist: plays[giro] = {d:[4 dichiarate], f:[4 fatte] oppure null}; il giro n si gioca con n carte
+const RULES={n:1,p:2,m:2,last:13};
+const freshW=()=>({names:['','','',''],on:false,r:{...RULES},plays:{}});
+const DB={king:fresh(),wist:freshW()};
+let G='king', S=DB.king, we=null, ed=null, undo=null, timer;
 
 const nm=i=>S.names[i].trim()||'Giocatore '+(i+1);
 // nomi da mostrare ancora più grandi
@@ -180,31 +200,37 @@ const off=h=>{const p=S.plays[h.id];return p&&p.c&&((!h.free&&sum(p.c)!==h.qty)|
 const ico=(i)=>`<svg aria-hidden="true"><use href="#${i}"/></svg>`;
 const red=i=>i===1||i===2?' r':'';
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function save(){try{localStorage.setItem(KEYS[G],JSON.stringify(S));localStorage.setItem('gioco',G)}catch{}}
 function toast(msg,prev){undo=prev;$('tMsg').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000)}
 
 function drawNames(){
   $('nameF').innerHTML=S.names.map((n,i)=>`<label class="${red(i)}">${ico('s'+i)}<input id="nome${i}" maxlength="20" autocomplete="off" aria-label="Nome del giocatore ${i+1}" placeholder="Giocatore ${i+1}" value="${esc(n)}"></label>`).join('');
 }
-function draw(){
-  const tot=[0,0,0,0], done=S.hands.filter(h=>S.plays[h.id]);
-  done.forEach(h=>score(h).forEach((v,i)=>tot[i]+=v));
+const lead=tot=>{const m=Math.max(...tot),w=tot.map((t,i)=>t===m?nm(i):0).filter(Boolean);return{who:w.join(' e '),many:w.length>1}};
+const win=tot=>{const l=lead(tot);return`Partita finita. ${l.many?'Vincono a pari merito':'Vince'} ${l.who}!`};
+const headRow=t=>`<div class="row hd" aria-hidden="true"><b>${t}</b>${[0,1,2,3].map(i=>`<span class="${xl(i)}">${esc(nm(i))}</span>`).join('')}</div>`;
+// parte alta comune ai due giochi: carte con nomi e totali, pulsanti
+function drawTop(tot,any){
   const max=Math.max(...tot);
   // la colonna di chi ha il nome extra grande è più larga
   document.body.style.setProperty('--c',[0,1,2,3].map(i=>`minmax(0,${xl(i)?1.7:1}fr)`).join(' '));
-  $('cards').innerHTML=tot.map((t,i)=>`<div class="card${red(i)}${xl(i)}"><div class="s">${ico('s'+i)}${done.length?(t===max?ico('cr'):`<b>${1+tot.filter(x=>x>t).length}°</b>`):''}</div><div class="n">${esc(nm(i))}</div><div class="num">${fmt(t)}</div></div>`).join('');
+  $('cards').innerHTML=tot.map((t,i)=>`<div class="card${red(i)}${xl(i)}"><div class="s">${ico('s'+i)}${any?(t===max?ico('cr'):`<b>${1+tot.filter(x=>x>t).length}°</b>`):''}</div><div class="n">${esc(nm(i))}</div><div class="num">${fmt(t)}</div></div>`).join('');
   $('setup').hidden=S.on; $('game').hidden=!S.on; $('acts').hidden=!S.on;
+  document.querySelectorAll('#games button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
+}
+function draw(){
+  if(G==='wist')return drawWist();
+  const tot=[0,0,0,0], done=S.hands.filter(h=>S.plays[h.id]);
+  done.forEach(h=>score(h).forEach((v,i)=>tot[i]+=v));
+  drawTop(tot,done.length);
   const next=S.hands.find(h=>!S.plays[h.id]);
-  const lead=tot.map((t,i)=>t===max?nm(i):0).filter(Boolean).join(' e ');
-  const many=tot.filter(t=>t===max).length>1;
-  $('status').textContent=!S.hands.length?'Nessuna mano: aggiungine una da Valori.':!done.length?'Tocca una mano per segnare i punti, nell’ordine che preferite.':next?`${done.length} mani su ${S.hands.length}. In testa: ${lead}.`:`Partita finita. ${many?'Vincono a pari merito':'Vince'} ${lead}!`;
+  $('status').textContent=!S.hands.length?'Nessuna mano: aggiungine una da Valori.':!done.length?'Tocca una mano per segnare i punti, nell’ordine che preferite.':next?`${done.length} mani su ${S.hands.length}. In testa: ${lead(tot).who}.`:win(tot);
   $('bNext').hidden=!next; if(next)$('bNext').textContent='Segna '+next.name;
   const run=[0,0,0,0];
   const row=h=>{const s=score(h),p=S.plays[h.id];
     const v=fmt(val(h))+(h.qty>1?' × '+h.qty:'');
     return `<button class="row" data-h="${esc(h.id)}"><b>${esc(h.name)}<small>${off(h)?'Da ricontrollare':v}${s&&h.dbl&&p.c&&p.d!=null?', dichiara '+esc(nm(p.d)):''}</small></b>${s?s.map((x,i)=>`<span class="${xl(i)}">${fmt(run[i]+=x)}<small>${sgn(x)}</small></span>`).join(''):'<span class="go">Segna i punti</span>'}</button>`};
-  const head=`<div class="row hd" aria-hidden="true"><b>Mano</b>${[0,1,2,3].map(i=>`<span class="${xl(i)}">${esc(nm(i))}</span>`).join('')}</div>`;
-  $('list').innerHTML=head+S.hands.map(row).join('');
+  $('list').innerHTML=headRow('Mano')+S.hands.map(row).join('');
 }
 function commit(){save();draw()}
 
@@ -253,8 +279,8 @@ $('bMode').onclick=()=>{ed.manual=!ed.manual;if(ed.manual&&!ed.m)ed.m=score(edH(
 $('bSave').onclick=()=>{S.plays[ed.id]=ed.manual?{m:ed.m.map(num)}:{c:ed.c,d:ed.d};$('dHand').close();commit()};
 $('bClear').onclick=()=>{const prev=clone(S),n=edH().name;delete S.plays[ed.id];$('dHand').close();commit();toast(n+' azzerata',prev)};
 $('dHand').addEventListener('close',()=>ed=null);
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)openHand(b.dataset.h)});
-$('bNext').onclick=()=>openHand(S.hands.find(h=>!S.plays[h.id]).id);
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)G==='wist'?openRound(+b.dataset.h):openHand(b.dataset.h)});
+$('bNext').onclick=()=>G==='wist'?openRound(nextRound()):openHand(S.hands.find(h=>!S.plays[h.id]).id);
 
 /* ---- valori ---- */
 function drawVals(){
@@ -274,14 +300,78 @@ $('vL').addEventListener('click',e=>{
   const k=+b.closest('.v').dataset.k,prev=clone(S),h=S.hands[k];
   S.hands.splice(k,1);delete S.plays[h.id];drawVals();commit();$('dVals').close();toast(h.name+' eliminata',prev);
 });
-$('bVals').onclick=()=>{drawVals();$('dVals').showModal()};
+$('bVals').onclick=()=>{if(G==='wist'){drawRules();$('dRules').showModal();return}drawVals();$('dVals').showModal()};
 $('bReset').onclick=()=>{const prev=clone(S);S.hands=clone(DEF);S.v=3;for(const id in S.plays)if(!DEF.some(h=>h.id===id))delete S.plays[id];commit();$('dVals').close();toast('Valori iniziali ripristinati',prev)};
+
+/* ---- wist ---- */
+const cards=n=>n===1?'1 carta':n+' carte';
+const rounds=()=>Array.from({length:S.r.last},(_,i)=>i+1);
+const nextRound=()=>rounds().find(n=>!S.plays[n]?.f);
+const wPts=(n,d,f)=>d===f?n*S.r.n+d*S.r.p:-Math.abs(d-f)*S.r.m||0;
+const wScore=(n,p)=>p.d.map((d,i)=>wPts(n,d,p.f[i]));
+function drawWist(){
+  const run=[0,0,0,0], rs=rounds(), done=rs.filter(n=>S.plays[n]?.f), next=nextRound();
+  const rows=rs.map(n=>{
+    const p=S.plays[n]; let c='<span class="go">Segna le dichiarate</span>';
+    if(p?.f)c=wScore(n,p).map((x,i)=>`<span class="${xl(i)}">${fmt(run[i]+=x)}<small>${sgn(x)}</small><small>${p.f[i]} su ${p.d[i]}</small></span>`).join('');
+    else if(p)c=p.d.map((d,i)=>`<span class="${xl(i)}"><small>dice ${d}</small></span>`).join('')+'<span class="go">Segna le fatte</span>';
+    return `<button class="row" data-h="${n}"><b>${cards(n)}${p?.f?'<small>fatte su dichiarate</small>':''}</b>${c}</button>`}).join('');
+  drawTop(run,done.length);
+  $('list').innerHTML=headRow('Giro')+rows;
+  $('status').textContent=!done.length?'Prima si segnano le mani dichiarate, poi quelle fatte.':next?`${done.length} giri su ${rs.length}. In testa: ${lead(run).who}.`:win(run);
+  $('bNext').hidden=!next; if(next)$('bNext').textContent=`${S.plays[next]?'Segna le fatte':'Segna le dichiarate'}: ${cards(next)}`;
+}
+function openRound(n){
+  const p=S.plays[n]; we={n,ph:p?'f':'d',d:p?[...p.d]:[0,0,0,0],f:p?[...(p.f||p.d)]:null};
+  drawRound();$('dWist').showModal();
+}
+function drawRound(){
+  const {n,ph}=we, a=we[ph], tot=sum(a), left=n-tot;
+  $('wH').textContent='Giro con '+cards(n);
+  $('wT2').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.ph===ph);b.disabled=b.dataset.ph==='f'&&!S.plays[n]});
+  $('wP').innerHTML=a.map((v,i)=>`<div class="pl${xl(i)}"><b>${esc(nm(i))}${ph==='f'?` <small>dice ${we.d[i]}</small>`:''}</b><div class="st"><button data-i="${i}" data-d="-1" aria-label="Togli a ${esc(nm(i))}"${v>0?'':' disabled'}>−</button><span class="num">${v}</span><button data-i="${i}" data-d="1" aria-label="Aggiungi a ${esc(nm(i))}"${(ph==='d'?v<n:left>0)?'':' disabled'}>+</button></div><span class="num">${ph==='f'?sgn(wPts(n,we.d[i],v)):''}</span></div>`).join('');
+  $('wLeft').textContent=ph==='d'?`Dichiarate in tutto: ${tot} su ${n}`:left>0?`Da assegnare: ${left} su ${n}`:left<0?`${-left} di troppo: togline a qualcuno`:'Tutto assegnato';
+  $('wSave').disabled=ph==='f'&&left!==0;
+  $('wSave').textContent=ph==='d'?'Salva le dichiarate':'Salva le fatte';
+  $('wClear').hidden=!S.plays[n];
+}
+$('wP').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i,d=+b.dataset.d;we[we.ph][i]+=d;drawRound();
+  const q=x=>$('wP').querySelector(`[data-i="${i}"][data-d="${x}"]`);(q(d).disabled?q(-d):q(d)).focus();
+});
+$('wT2').addEventListener('click',e=>{const b=e.target.closest('button');if(b){we.ph=b.dataset.ph;drawRound()}});
+$('wSave').onclick=()=>{
+  const old=S.plays[we.n];
+  S.plays[we.n]={d:[...we.d],f:we.ph==='f'?[...we.f]:old?.f||null};
+  $('dWist').close();commit();
+};
+$('wClear').onclick=()=>{const prev=clone(S),n=we.n;delete S.plays[n];$('dWist').close();commit();toast('Giro con '+cards(n)+' azzerato',prev)};
+$('dWist').addEventListener('close',()=>we=null);
+const RK=['n','p','m','last'];
+function drawRules(){RK.forEach(k=>$('r'+k).value=S.r[k])}
+$('rL').addEventListener('input',e=>{
+  const k=e.target.id.slice(1),t=e.target.value.trim();
+  if(!/^\d{1,3}$/.test(t)||(k==='last'&&(+t<1||+t>13)))return;
+  S.r[k]=+t;commit();
+});
+$('rL').addEventListener('change',drawRules);
+$('rReset').onclick=()=>{const prev=clone(S);S.r={...RULES};$('dRules').close();commit();toast('Valori iniziali ripristinati',prev)};
+
+/* ---- scelta del gioco ---- */
+function pick(g){
+  G=g;S=DB[g];$('toast').hidden=true;drawNames();
+  $('bStart').textContent=Object.keys(S.plays).length?'Torna alla partita':'Inizia la partita';
+  draw();
+}
+$('games').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(b.dataset.g);save()}});
 
 /* ---- nomi e partita ---- */
 $('nameF').addEventListener('input',e=>{S.names[+e.target.id.slice(4)]=e.target.value;commit()});
 $('setup').addEventListener('submit',e=>{e.preventDefault();S.on=true;commit();scrollTo(0,0)});
 // una partita in corso con il primo schema resta com'è; dalla prossima si usa quello nuovo
 function update(){
+  if(G!=='king')return;
   if(!S.v&&!Object.keys(S.plays).length){S.hands=clone(DEF);S.v=3}
   if(S.v===2){ // il Domino era a segno libero: ora è negativo, a parità di punti già segnati
     const h=S.hands.find(h=>h.id==='domino'),p=S.plays.domino;
@@ -292,18 +382,19 @@ function update(){
 function askNames(){S.on=false;drawNames();$('bStart').textContent=Object.keys(S.plays).length?'Torna alla partita':'Inizia la partita';commit();$('nome0').focus()}
 $('bNames').onclick=askNames;
 $('bNew').onclick=()=>{const prev=clone(S);S.plays={};update();askNames();toast('Punti azzerati',prev)};
-$('tUndo').onclick=()=>{S=undo;$('toast').hidden=true;drawNames();commit()};
+$('tUndo').onclick=()=>{S=DB[G]=undo;$('toast').hidden=true;drawNames();commit()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
 function start(d){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.hands)S=s}catch{}
-  if(d&&d.S)S=d.S;
-  update();
-  drawNames();if(Object.keys(S.plays).length)$('bStart').textContent='Torna alla partita';draw();
+  for(const g in KEYS)try{const x=JSON.parse(localStorage.getItem(KEYS[g]));if(x&&x.plays)DB[g]=x}catch{}
+  let g='king';try{if(localStorage.getItem('gioco')==='wist')g='wist'}catch{}
+  if(d&&d.DB){Object.assign(DB,d.DB);g=d.G}else if(d&&d.S)DB.king=d.S;
+  G='king';S=DB.king;update();pick(g);
   if(d&&d.ed){ed=d.ed;showHand()}
+  if(d&&d.we){we=d.we;drawRound();$('dWist').showModal()}
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({S,ed}));
+hot?.snapshot?.(()=>({DB,G,ed,we}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
