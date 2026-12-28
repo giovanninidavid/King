@@ -1,6 +1,6 @@
-# Segnapunti giochi di carte
+# Segnapunti giochi di carte e dadi
 
-Segnapunti per sei giochi di carte: King, Wist, Ricco Ricchissimo, Scopa, Scopone e Pinnacolo. Si passa da uno all'altro con i pulsanti in alto; ogni gioco ha i suoi nomi e la sua partita.
+Segnapunti per sei giochi di carte (King, Wist, Ricco Ricchissimo, Scopa, Scopone e Pinnacolo) e uno di dadi (Yahtzee). Si passa da uno all'altro con i pulsanti in alto; ogni gioco ha i suoi nomi e la sua partita.
 
 ## King
 
@@ -39,6 +39,13 @@ Segnapunti per sei giochi di carte: King, Wist, Ricco Ricchissimo, Scopa, Scopon
 - Per ogni mano si segnano chi chiude (100), i pinnacoli semplici (500) e reali (1000), i punti da aggiungere e quelli da togliere
 
 In tutti e tre i giochi i valori e il traguardo si cambiano da "Valori".
+
+## Yahtzee
+
+- Da 2 a 6 giocatori, 13 caselle a testa
+- Si toccano i cinque dadi usciti e l'app mostra quanto vale ogni casella libera; oppure si tocca una casella e si scelgono i punti
+- Bonus di 35 con almeno 63 punti nelle caselle da uno a sei; 100 punti per ogni Yahtzee in più
+- Ogni casella si può correggere o svuotare; i valori si cambiano da "Valori"
 
 ## Uso
 

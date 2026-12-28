@@ -2,8 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Segnapunti giochi di carte</title>
-<meta name="claude:search" content="Segnapunti per sei giochi di carte: King, Wist, Ricco Ricchissimo (Presidente), Scopa, Scopone e Pinnacolo. Si segna ogni mano e il totale progressivo si calcola da solo; si gioca da soli o a coppie secondo il gioco. Le mani si correggono e i valori si cambiano. Fascia rossa con le carte dei giocatori o delle coppie e logo Giovannini Engineering Software in fondo. Scorekeeper for King, Whist (Oh Hell), President, Scopa, Scopone and Pinnacola.">
+<title>Segnapunti giochi di carte e dadi</title>
+<meta name="claude:search" content="Segnapunti per giochi di carte e dadi: King, Wist, Ricco Ricchissimo (Presidente), Scopa, Scopone, Pinnacolo e Yahtzee. Si segna ogni mano e il totale progressivo si calcola da solo; si gioca da soli o a coppie secondo il gioco. Le mani si correggono e i valori si cambiano. Fascia rossa con le carte dei giocatori o delle coppie e logo Giovannini Engineering Software in fondo. Scorekeeper for King, Whist (Oh Hell), President, Scopa, Scopone, Pinnacola and Yahtzee.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icona-180.png">
@@ -22,7 +22,7 @@ p{margin:0}
 header{background:var(--red);color:#fff;padding-block:22px 26px}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#games button{font:800 30px/1 Rokkitt,Rockwell,Georgia,serif;min-height:50px}
+#games button{font:800 27px/1 Rokkitt,Rockwell,Georgia,serif;min-height:50px}
 #games [data-g=ricco]{font-size:19px;padding-block:4px}
 #games [aria-pressed=true]{background:#fff;color:#b80f2a;border-color:#fff}
 #wT2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
@@ -101,7 +101,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .fin .rl .mon{background:#fff;border-radius:6px;padding:2px 6px;box-sizing:content-box;height:26px}
 #nP{border:0;padding:0;margin:0 0 18px}
 #nP legend{font-weight:600;padding:0;margin-bottom:6px}
-#nP div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#nP div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 #nP button{font-size:19px}
 #nP [aria-pressed=true]{background:var(--red);color:#fff;opacity:1}
 #nP p{color:var(--soft);font-size:15px;margin-top:6px}
@@ -148,11 +148,40 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .pn input{color:var(--ink);font-size:20px}
 #kLeft{font-weight:700;color:var(--acc);padding-top:12px;margin:0}
 @media(max-width:640px){
-#games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
-#games button{font-size:23px;padding-inline:4px}
+#games{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%}
+#games button{font-size:23px;padding-inline:2px;grid-column:span 3}
+#games button:nth-child(n+5){grid-column:span 4}
+#games [data-g=yahtzee]{font-size:20px}
 #games [data-g=ricco]{font-size:18px}
 .few .cards,.few .cards:has(.xl){grid-template-columns:repeat(var(--k),minmax(0,1fr))}
 }
+/* yahtzee */
+.yr{display:grid;grid-template-columns:104px var(--c);gap:4px;align-items:center;border-top:1px solid var(--line);padding:3px 0;text-align:center}
+.yr.hd{padding:6px 0}
+.yr>b{display:flex;gap:7px;align-items:center;text-align:left;font-weight:600;font-size:15px;line-height:1.15}
+.yr>span{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.yr.hd>span{font-size:16px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yr.hd>span.xl{font-size:28px}
+.yr button{padding:0;font-size:20px;font-variant-numeric:tabular-nums}
+.yr button.xl{font-size:30px;line-height:1}
+.yr button.no{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.die{width:22px;height:22px;flex:none;display:block}
+.die rect{fill:#fff;stroke:#1c1214;stroke-width:1.5}.die circle{fill:#1c1214}
+#yP .dd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+#yP .kd{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#yP .dd button,#yP .kd button{padding:4px;display:grid;place-items:center;min-height:54px}
+#yP .dd .die{width:46px;height:46px}#yP .kd .die{width:38px;height:38px}
+#yP .dd button:disabled{opacity:1;background:none;border:2px dashed var(--line)}
+#yP .cc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#yP .cc button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;text-align:left;line-height:1.15}
+#yP .cc .num{font-size:24px}
+#yP .cc .z{font-weight:400;color:var(--soft)}
+#yP .vv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+#yP .vv.w{grid-template-columns:repeat(2,minmax(0,1fr))}
+#yP .vv button{padding:0;font-size:19px}
+#yP [aria-pressed=true]{background:var(--red);color:#fff}
+#yP p{color:var(--soft)}
+@media(max-width:640px){.many .yr{grid-template-columns:88px var(--c);gap:3px}.many .yr.hd>span{font-size:13px}.many .yr.hd>span.xl{font-size:20px}.many .yr button.xl{font-size:26px}.many .yr>b{font-size:14px;gap:5px}.many .yr>span{font-size:12px}}
 main{padding-bottom:48px;flex:1;width:100%}
 footer{background:#12212b;padding-block:22px}
 footer svg{display:block;width:min(248px,100%);height:auto;margin:auto}
@@ -199,7 +228,7 @@ dialog>p{color:var(--soft);margin-bottom:12px}
 </svg>
 
 <header><div class="wrap">
-  <div class="top"><h1 class="sr">Segnapunti</h1><div class="acts" id="games"><button data-g="king">King</button><button data-g="wist">Wist</button><button data-g="ricco">Ricco<br>Ricchissimo</button><button data-g="scopa">Scopa</button><button data-g="scopone">Scopone</button><button data-g="pinnacolo">Pinnacolo</button></div><div class="acts" id="acts">
+  <div class="top"><h1 class="sr">Segnapunti</h1><div class="acts" id="games"><button data-g="king">King</button><button data-g="wist">Wist</button><button data-g="scopa">Scopa</button><button data-g="yahtzee">Yahtzee</button><button data-g="ricco">Ricco<br>Ricchissimo</button><button data-g="scopone">Scopone</button><button data-g="pinnacolo">Pinnacolo</button></div><div class="acts" id="acts">
     <button id="bNames">Nomi</button><button id="bVals">Valori</button><button id="bNew">Nuova partita</button>
   </div></div>
   <div class="cards" id="cards"></div>
@@ -236,6 +265,9 @@ dialog>p{color:var(--soft);margin-bottom:12px}
 <dialog id="dMano" aria-labelledby="kH"><h2 id="kH"></h2><div id="kP"></div><p id="kLeft" aria-live="polite"></p>
   <div class="foot"><button class="main" id="kSave">Salva</button><button id="kClear">Elimina la mano</button><button data-close>Chiudi</button></div>
 </dialog>
+<dialog id="dDadi" aria-labelledby="yH"><h2 id="yH"></h2><div id="yP"></div>
+  <div class="foot"><button id="yClear">Svuota la casella</button><button data-close>Chiudi</button></div>
+</dialog>
 <dialog id="dPts" aria-labelledby="qT"><h2 id="qT"></h2><p>Se cambi un valore, le mani già segnate si ricalcolano subito.</p>
   <div class="rg" id="qL"></div>
   <div class="foot"><button class="main" data-close>Fatto</button><button id="qReset">Valori iniziali</button></div>
@@ -244,7 +276,7 @@ dialog>p{color:var(--soft);margin-bottom:12px}
 
 <script>
 {
-const $=i=>document.getElementById(i), KEYS={king:'king-v1',wist:'wist-v1',ricco:'ricco-v1',scopa:'scopa-v1',scopone:'scopone-v1',pinnacolo:'pinnacolo-v1'};
+const $=i=>document.getElementById(i), KEYS={king:'king-v1',wist:'wist-v1',ricco:'ricco-v1',scopa:'scopa-v1',scopone:'scopone-v1',pinnacolo:'pinnacolo-v1',yahtzee:'yahtzee-v1'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clone=o=>JSON.parse(JSON.stringify(o));
 const fmt=n=>n<0?'−'+-n:String(n);
@@ -272,10 +304,12 @@ const freshR=()=>({n:4,names:['','','','','',''],on:false,r:clone(PTS),plays:{}}
 // In quattro si gioca a coppie: names 0-1 la prima, 2-3 la seconda, e plays ha un valore per coppia
 const ONE={c:1,d:1,s:1,p:1}, PIN={s:500,q:1000,z:100,t:1500};
 const freshP=(n,r)=>({n,names:['','','',''],on:false,r,plays:{}});
-const DB={king:fresh(),wist:freshW(),ricco:freshR(),scopa:freshP(2,{...ONE,t:11}),scopone:freshP(4,{...ONE,t:21}),pinnacolo:freshP(2,{...PIN})};
+// Yahtzee: plays['giocatore-casella'] = somma dei dadi, oppure 1/0 (fatto o no) per f,c,l,y, oppure quanti Yahtzee in più per x
+const YR={f:25,c:30,l:40,y:50,x:100,m:63,b:35};
+const DB={king:fresh(),wist:freshW(),ricco:freshR(),scopa:freshP(2,{...ONE,t:11}),scopone:freshP(4,{...ONE,t:21}),pinnacolo:freshP(2,{...PIN}),yahtzee:{...freshP(2,{...YR}),names:['','','','','','']}};
 // quanti si può essere; negli altri giochi si è sempre in quattro
-const NS={ricco:[4,5,6],scopa:[2,3,4],pinnacolo:[2,3,4]};
-let G='king', S=DB.king, we=null, re=null, ke=null, ed=null, undo=null, timer;
+const NS={ricco:[4,5,6],scopa:[2,3,4],pinnacolo:[2,3,4],yahtzee:[2,3,4,5,6]};
+let G='king', S=DB.king, we=null, re=null, ke=null, ye=null, ed=null, undo=null, timer;
 
 // who: chi ha un punteggio, cioè i giocatori oppure le due coppie
 const pairs=()=>['scopa','scopone','pinnacolo'].includes(G)&&S.n===4;
@@ -303,7 +337,7 @@ function drawNames(){
   if(NS[G]){
     const busy=Object.keys(S.plays).length>0;
     $('nB').innerHTML=NS[G].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===S.n}"${busy?' disabled':''}>${n}</button>`).join('');
-    $('nNote').textContent=busy?'Per cambiare il numero di giocatori serve una nuova partita.':!low()?(S.n===4?'In quattro si gioca a coppie.':''):S.n===4?'':S.n===5?'Il terzo che finisce è il borghese.':'Il terzo e il quarto che finiscono sono i borghesi.';
+    $('nNote').textContent=busy?'Per cambiare il numero di giocatori serve una nuova partita.':!low()?(pairs()?'In quattro si gioca a coppie.':''):S.n===4?'':S.n===5?'Il terzo che finisce è il borghese.':'Il terzo e il quarto che finiscono sono i borghesi.';
   }
   $('nameF').innerHTML=S.names.slice(0,S.n||4).map((n,i)=>`${pairs()&&i%2===0?`<h3>${i?'Seconda':'Prima'} coppia</h3>`:''}<label class="${red(pairs()?i>>1:i)}">${ico('s'+(pairs()?i>>1:i))}<input id="nome${i}" maxlength="20" autocomplete="off" aria-label="Nome del giocatore ${i+1}" placeholder="Giocatore ${i+1}" value="${esc(n)}"></label>`).join('');
 }
@@ -327,6 +361,7 @@ function drawTop(tot,any,roles){
 function draw(){
   if(G==='wist')return drawWist();
   if(G==='ricco')return drawRicco();
+  if(G==='yahtzee')return drawYa();
   if(G!=='king')return drawMani();
   const tot=[0,0,0,0], done=S.hands.filter(h=>S.plays[h.id]);
   done.forEach(h=>score(h).forEach((v,i)=>tot[i]+=v));
@@ -388,7 +423,7 @@ $('bSave').onclick=()=>{S.plays[ed.id]=ed.manual?{m:ed.m.map(num)}:{c:ed.c,d:ed.
 $('bClear').onclick=()=>{const prev=clone(S),n=edH().name;delete S.plays[ed.id];$('dHand').close();commit();toast(n+' azzerata',prev)};
 $('dHand').addEventListener('close',e=>{if(!e.target.open)ed=null});
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)G==='ricco'?openFin(+b.dataset.h):G==='wist'?openRound(+b.dataset.h):G!=='king'?openMano(+b.dataset.h):openHand(b.dataset.h)});
-$('bNext').onclick=()=>G==='ricco'?openFin(nextFin()):G==='wist'?openRound(nextRound()):G!=='king'?openMano(nextFin()):openHand(S.hands.find(h=>!S.plays[h.id]).id);
+$('bNext').onclick=()=>G==='yahtzee'?openYa(turn()):G==='ricco'?openFin(nextFin()):G==='wist'?openRound(nextRound()):G!=='king'?openMano(nextFin()):openHand(S.hands.find(h=>!S.plays[h.id]).id);
 
 /* ---- valori ---- */
 function drawVals(){
@@ -537,14 +572,14 @@ $('pClear').onclick=()=>dropMano(re.h,'dRicco');
 $('dRicco').addEventListener('close',e=>{if(!e.target.open)re=null});
 // valori modificabili di Ricco, Scopa, Scopone e Pinnacolo: [chiave, etichetta]
 const vals=()=>low()?S.r[S.n]:S.r;
-const fields=()=>low()?ROLES[S.n].map((t,k)=>[k,`${k+1}°, ${t.toLowerCase()}`]):[...(G==='pinnacolo'?PITEMS:ITEMS),['t','Punti per vincere']];
+const fields=()=>low()?ROLES[S.n].map((t,k)=>[k,`${k+1}°, ${t.toLowerCase()}`]):G==='yahtzee'?[['f','Full'],['c','Scala corta'],['l','Scala lunga'],['y','Yahtzee'],['x','Ogni Yahtzee in più'],['m','Punti da 1 a 6 per avere il bonus'],['b','Bonus']]:[...(G==='pinnacolo'?PITEMS:ITEMS),['t','Punti per vincere']];
 function drawPts(){
   $('qT').textContent=low()?'Punti in '+S.n+' giocatori':'Valori: '+G[0].toUpperCase()+G.slice(1);
   $('qL').innerHTML=fields().map(([k,t])=>`<label>${t}<input id="q${k}" inputmode="numeric" autocomplete="off" value="${vals()[k]}"></label>`).join('');
 }
 $('qL').addEventListener('input',e=>{const t=e.target.value.trim(),k=e.target.id.slice(1);if(/^\d{1,5}$/.test(t)&&(k!=='t'||+t>0)){vals()[k]=+t;commit()}});
 $('qL').addEventListener('change',e=>{e.target.value=vals()[e.target.id.slice(1)]});
-$('qReset').onclick=()=>{const prev=clone(S);if(low())S.r[S.n]=[...PTS[S.n]];else S.r=G==='pinnacolo'?{...PIN}:{...ONE,t:G==='scopa'?11:21};$('dPts').close();commit();toast('Valori iniziali ripristinati',prev)};
+$('qReset').onclick=()=>{const prev=clone(S);if(low())S.r[S.n]=[...PTS[S.n]];else S.r=G==='yahtzee'?{...YR}:G==='pinnacolo'?{...PIN}:{...ONE,t:G==='scopa'?11:21};$('dPts').close();commit();toast('Valori iniziali ripristinati',prev)};
 $('nP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.n=+b.dataset.n;drawNames();commit()}});
 
 /* ---- scopa, scopone, pinnacolo ---- */
@@ -614,6 +649,71 @@ $('kSave').onclick=()=>{S.plays[ke.h]=readMano();$('dMano').close();commit()};
 $('kClear').onclick=()=>dropMano(ke.h,'dMano');
 $('dMano').addEventListener('close',e=>{if(!e.target.open)ke=null});
 
+/* ---- yahtzee ---- */
+const CATS=[['1','Uno'],['2','Due'],['3','Tre'],['4','Quattro'],['5','Cinque'],['6','Sei'],['t','Tris'],['k','Poker'],['f','Full'],['c','Scala corta'],['l','Scala lunga'],['y','Yahtzee'],['h','Chance']];
+const FLAG='fcly', cell=(i,c)=>S.plays[i+'-'+c], cname=c=>c==='x'?'Yahtzee in più':CATS.find(x=>x[0]===c)[1];
+const worth=(c,v)=>FLAG.includes(c)||c==='x'?v*S.r[c]:v;
+const upper=i=>sum([1,2,3,4,5,6].map(c=>cell(i,c)||0));
+const yTot=i=>sum([...CATS,['x']].map(([c])=>worth(c,cell(i,c)||0)))+(upper(i)>=S.r.m?S.r.b:0);
+const filled=i=>CATS.filter(([c])=>cell(i,c)!=null).length;
+// tocca a chi ha meno caselle piene, in ordine
+const turn=()=>{const f=who().map(filled),m=Math.min(...f);return f.indexOf(m)};
+const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const die=v=>`<svg class="die" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5"/>${PIPS[v].map(p=>`<circle cx="${6+p%3*6}" cy="${6+Math.floor(p/3)*6}" r="2.200"/>`).join('')}</svg>`;
+function drawYa(){
+  const tot=who().map(yTot), any=Object.keys(S.plays).length, end=who().every(i=>filled(i)===13), t=turn();
+  drawTop(tot,any);
+  const row=(b,f)=>`<div class="yr"><b>${b}</b>${who().map(f).join('')}</div>`;
+  const box=c=>i=>{const v=cell(i,c);return`<button class="${v==null?'no':''}${xl(i)}" data-c="${c}" data-i="${i}" aria-label="${cname(c)}, ${esc(nm(i))}: ${v==null?'vuota':worth(c,v)}">${v==null?'':worth(c,v)}</button>`};
+  const rows=CATS.map(([c,n])=>row((+c?die(+c):'')+n,box(c)));
+  rows.splice(6,0,row('Bonus '+S.r.b,i=>`<span>${upper(i)>=S.r.m?'<b>+'+S.r.b+'</b>':upper(i)+'/'+S.r.m}</span>`));
+  $('list').innerHTML=`<div class="yr hd" aria-hidden="true"><b></b>${who().map(i=>`<span class="${xl(i)}">${nh(i)}</span>`).join('')}</div>`+rows.join('')+row('Yahtzee in più',box('x'));
+  $('status').textContent=end?win(tot):`Tocca a ${nm(t)}, turno ${filled(t)+1} di 13.${any?' In testa: '+lead(tot).who+'.':''}`;
+  $('bNext').hidden=end;$('bNext').textContent='Segna i dadi di '+nm(t);
+}
+// punti di un lancio in una casella; con uno Yahtzee in più, a casella del numero già piena, full e scale valgono comunque (jolly)
+function roll(i,c,d){
+  const n=v=>d.filter(x=>x===v).length, cnt=[1,2,3,4,5,6].map(n), most=Math.max(...cnt), run=k=>[1,2,3,4,5,6].some(a=>a+k<=7&&Array.from({length:k},(_,j)=>a+j).every(v=>n(v)));
+  const joker=most===5&&cell(i,'y')!=null&&cell(i,d[0])!=null;
+  if(+c)return n(+c)*c;
+  return {t:most>=3?sum(d):0,k:most>=4?sum(d):0,h:sum(d),f:+(joker||cnt.includes(3)&&cnt.includes(2)),c:+(joker||run(4)),l:+(joker||run(5)),y:+(most===5)}[c];
+}
+const extra=()=>ye.d.length===5&&new Set(ye.d).size===1&&cell(ye.i,'y')===1;
+// ye: {i giocatore, c casella toccata oppure null, d dadi usciti}
+function openYa(i,c=null){ye={i,c,d:[]};drawDadi();$('dDadi').showModal()}
+function drawDadi(){
+  const {i,c,d}=ye;
+  $('yH').textContent=c?`${cname(c)}, ${nm(i)}`:'Dadi di '+nm(i);
+  $('yClear').hidden=!c||cell(i,c)==null;
+  if(c){
+    const vs=c==='x'?[0,1,2,3,4,5]:FLAG.includes(c)?[0,1]:+c?[0,1,2,3,4,5].map(x=>x*c):[0,...Array.from({length:26},(_,x)=>x+5)];
+    $('yP').innerHTML=`<p>Tocca i punti.</p><div class="vv${FLAG.includes(c)?' w':''}">${vs.map(v=>`<button data-v="${v}" aria-pressed="${cell(i,c)===v}">${worth(c,v)}</button>`).join('')}</div>`;
+    return;
+  }
+  const full=d.length===5;
+  $('yP').innerHTML=`<p>${full?'Scegli la casella. Per cambiare un dado, toccalo.':'Tocca i cinque dadi usciti.'}</p><div class="dd">${[0,1,2,3,4].map(k=>d[k]?`<button data-x="${k}" aria-label="Togli il ${d[k]}">${die(d[k])}</button>`:'<button disabled aria-label="Dado da segnare"></button>').join('')}</div>`
+   +(full?(extra()?`<p>Yahtzee in più: altri ${S.r.x} punti.</p>`:'')+`<div class="cc">${CATS.filter(([k])=>cell(i,k)==null).map(([k,n])=>{const v=worth(k,roll(i,k,d));return`<button class="${v?'':'z'}" data-k="${k}">${n}<span class="num">${v}</span></button>`}).join('')}</div>`
+    :`<div class="kd">${[1,2,3,4,5,6].map(v=>`<button data-a="${v}" aria-label="Aggiungi un ${v}">${die(v)}</button>`).join('')}</div>`);
+}
+$('yP').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const {a,x,k,v}=b.dataset,i=ye.i;
+  if(a){ye.d.push(+a);drawDadi();$('yP').querySelector(ye.d.length<5?`[data-a="${a}"]`:'[data-k]').focus();return}
+  if(x){ye.d.splice(+x,1);drawDadi();$('yP').querySelector('[data-a]').focus();return}
+  const prev=clone(S);
+  if(k){
+    const more=extra(),p=roll(i,k,ye.d);
+    if(more)S.plays[i+'-x']=(cell(i,'x')||0)+1;
+    S.plays[i+'-'+k]=p;$('dDadi').close();commit();toast(`${nm(i)}: ${cname(k)} ${worth(k,p)}${more?' +'+S.r.x:''}`,prev);
+  }else if(v){
+    if(ye.c==='x'&&v==='0')delete S.plays[i+'-x'];else S.plays[i+'-'+ye.c]=+v;
+    $('dDadi').close();commit();
+  }
+});
+$('yClear').onclick=()=>{const prev=clone(S),t=cname(ye.c);delete S.plays[ye.i+'-'+ye.c];$('dDadi').close();commit();toast(t+': casella svuotata',prev)};
+$('dDadi').addEventListener('close',e=>{if(!e.target.open)ye=null});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)openYa(+b.dataset.i,b.dataset.c)});
+
 /* ---- scelta del gioco ---- */
 function pick(g){
   G=g;S=DB[g];$('toast').hidden=true;drawNames();
@@ -649,10 +749,11 @@ function start(d){
   if(d&&d.ed){ed=d.ed;showHand()}
   if(d&&d.re){re=d.re;drawFin();$('dRicco').showModal()}
   if(d&&d.ke){ke=d.ke;drawMano();$('dMano').showModal()}
+  if(d&&d.ye){ye=d.ye;drawDadi();$('dDadi').showModal()}
   if(d&&d.we){we=d.we;drawRound();$('dWist').showModal()}
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({DB,G,ed,we,re,ke}));
+hot?.snapshot?.(()=>({DB,G,ed,we,re,ke,ye}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
