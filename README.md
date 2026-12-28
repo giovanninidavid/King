@@ -36,9 +36,9 @@ Segnapunti per sei giochi di carte: King, Wist, Ricco Ricchissimo, Scopa, Scopon
 ## Pinnacolo
 
 - In due, in tre o in quattro a coppie, a 1500 punti
-- Per ogni mano si scrivono i punti fatti e quelli da togliere
+- Per ogni mano si segnano chi chiude (100), i pinnacoli semplici (500) e reali (1000), i punti da aggiungere e quelli da togliere
 
-In tutti e tre i giochi il traguardo si cambia da "Valori".
+In tutti e tre i giochi i valori e il traguardo si cambiano da "Valori".
 
 ## Uso
 

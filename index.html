@@ -134,12 +134,16 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 #kP h3{padding:14px 0 6px}
 .ch{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .ch button{padding:6px 4px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch [data-i="-1"]{font-size:14px;padding-inline:2px}
 .ch button.xl,.ch .t.xl{font-size:23px}
 .ch [aria-pressed=true]{background:var(--red);color:#fff}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0}
 .ln>b{font-size:19px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pn{padding-block:14px}
 .pn .ln{grid-column:1/-1;padding:0}
+.pn .ln small{color:var(--soft);white-space:nowrap}
+.ch+.pn{margin-top:14px}
 .pn label{font-size:15px;color:var(--soft)}
 .pn input{color:var(--ink);font-size:20px}
 #kLeft{font-weight:700;color:var(--acc);padding-top:12px;margin:0}
@@ -263,11 +267,12 @@ const freshW=()=>({names:['','','',''],on:false,r:{...RULES},plays:{}});
 const PTS={4:[1,2,3,4],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
 const freshR=()=>({n:4,names:['','','','','',''],on:false,r:clone(PTS),plays:{}});
 // Scopa e Scopone: plays[mano] = {w:{c,d,s,p: chi prende il punto, -1 = nessuno}, x:[scope], e:[altri punti]}
-// Pinnacolo: plays[mano] = {a:[punti fatti], b:[punti da togliere]}. r.t = punti per vincere.
+// Pinnacolo: plays[mano] = {a:[punti da aggiungere], b:[punti da togliere], s:[pinnacoli semplici], q:[pinnacoli reali], w:{z: chi chiude, -1 = nessuno}}
+// r.t = punti per vincere.
 // In quattro si gioca a coppie: names 0-1 la prima, 2-3 la seconda, e plays ha un valore per coppia
-const ONE={c:1,d:1,s:1,p:1};
+const ONE={c:1,d:1,s:1,p:1}, PIN={s:500,q:1000,z:100,t:1500};
 const freshP=(n,r)=>({n,names:['','','',''],on:false,r,plays:{}});
-const DB={king:fresh(),wist:freshW(),ricco:freshR(),scopa:freshP(2,{...ONE,t:11}),scopone:freshP(4,{...ONE,t:21}),pinnacolo:freshP(2,{t:1500})};
+const DB={king:fresh(),wist:freshW(),ricco:freshR(),scopa:freshP(2,{...ONE,t:11}),scopone:freshP(4,{...ONE,t:21}),pinnacolo:freshP(2,{...PIN})};
 // quanti si può essere; negli altri giochi si è sempre in quattro
 const NS={ricco:[4,5,6],scopa:[2,3,4],pinnacolo:[2,3,4]};
 let G='king', S=DB.king, we=null, re=null, ke=null, ed=null, undo=null, timer;
@@ -532,25 +537,36 @@ $('pClear').onclick=()=>dropMano(re.h,'dRicco');
 $('dRicco').addEventListener('close',e=>{if(!e.target.open)re=null});
 // valori modificabili di Ricco, Scopa, Scopone e Pinnacolo: [chiave, etichetta]
 const vals=()=>low()?S.r[S.n]:S.r;
-const fields=()=>low()?ROLES[S.n].map((t,k)=>[k,`${k+1}°, ${t.toLowerCase()}`]):[...(G==='pinnacolo'?[]:ITEMS),['t','Punti per vincere']];
+const fields=()=>low()?ROLES[S.n].map((t,k)=>[k,`${k+1}°, ${t.toLowerCase()}`]):[...(G==='pinnacolo'?PITEMS:ITEMS),['t','Punti per vincere']];
 function drawPts(){
   $('qT').textContent=low()?'Punti in '+S.n+' giocatori':'Valori: '+G[0].toUpperCase()+G.slice(1);
   $('qL').innerHTML=fields().map(([k,t])=>`<label>${t}<input id="q${k}" inputmode="numeric" autocomplete="off" value="${vals()[k]}"></label>`).join('');
 }
 $('qL').addEventListener('input',e=>{const t=e.target.value.trim(),k=e.target.id.slice(1);if(/^\d{1,5}$/.test(t)&&(k!=='t'||+t>0)){vals()[k]=+t;commit()}});
 $('qL').addEventListener('change',e=>{e.target.value=vals()[e.target.id.slice(1)]});
-$('qReset').onclick=()=>{const prev=clone(S);if(low())S.r[S.n]=[...PTS[S.n]];else S.r=G==='pinnacolo'?{t:1500}:{...ONE,t:G==='scopa'?11:21};$('dPts').close();commit();toast('Valori iniziali ripristinati',prev)};
+$('qReset').onclick=()=>{const prev=clone(S);if(low())S.r[S.n]=[...PTS[S.n]];else S.r=G==='pinnacolo'?{...PIN}:{...ONE,t:G==='scopa'?11:21};$('dPts').close();commit();toast('Valori iniziali ripristinati',prev)};
 $('nP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.n=+b.dataset.n;drawNames();commit()}});
 
 /* ---- scopa, scopone, pinnacolo ---- */
 const ITEMS=[['c','Carte'],['d','Denari'],['s','Settebello'],['p','Primiera']];
+const PITEMS=[['s','Pinnacolo semplice'],['q','Pinnacolo reale'],['z','Chiusura']];
 const zero=()=>who().map(()=>0);
-const mScore=p=>who().map(i=>p.a?p.a[i]-p.b[i]:p.x[i]+p.e[i]+sum(ITEMS.map(([k])=>p.w[k]===i?S.r[k]:0)));
+const mScore=p=>who().map(i=>p.a?p.a[i]-p.b[i]+p.s[i]*S.r.s+p.q[i]*S.r.q+(p.w.z===i?S.r.z:0):p.x[i]+p.e[i]+sum(ITEMS.map(([k])=>p.w[k]===i?S.r[k]:0)));
+// chi ha chiuso e chi ha fatto pinnacoli, sotto il numero della mano
+function pinNote(p){
+  const c=(n,a,b)=>n?[n+' '+(n===1?a:b)]:[];
+  return [p.w.z>=0?[nm(p.w.z)+(pairs()?' chiudono':' chiude')]:[],...who().map(i=>{const t=[...c(p.s[i],'semplice','semplici'),...c(p.q[i],'reale','reali')];return t.length?[nm(i)+' '+t.join(' e ')]:[]})].flat().join(', ');
+}
+// le mani di Pinnacolo segnate prima che ci fossero pinnacoli e chiusura
+function upPin(){
+  const d=DB.pinnacolo,z=()=>Array(d.n===4?2:d.n).fill(0);d.r={...PIN,...d.r};
+  for(const h in d.plays)d.plays[h]={s:z(),q:z(),w:{z:-1},...d.plays[h]};
+}
 function drawMani(){
   const run=zero(), k=nextFin()-1, rows=[];
   for(let h=1;h<=k;h++){
     const p=S.plays[h];
-    rows.unshift(`<button class="row" data-h="${h}"><b>${h}ª mano</b>${mScore(p).map((x,i)=>`<span class="${xl(i)}">${fmt(run[i]+=x)}<small>${sgn(x)}</small>${p.x?.[i]?`<small>${p.x[i]===1?'1 scopa':p.x[i]+' scope'}</small>`:''}</span>`).join('')}</button>`);
+    rows.unshift(`<button class="row" data-h="${h}"><b>${h}ª mano${p.a&&pinNote(p)?`<small>${esc(pinNote(p))}</small>`:''}</b>${mScore(p).map((x,i)=>`<span class="${xl(i)}">${fmt(run[i]+=x)}<small>${sgn(x)}</small>${p.x?.[i]?`<small>${p.x[i]===1?'1 scopa':p.x[i]+' scope'}</small>`:''}</span>`).join('')}</button>`);
   }
   drawTop(run,k);
   const l=lead(run), over=Math.max(...run)>=S.r.t, end=over&&!l.many;
@@ -561,27 +577,29 @@ function drawMani(){
 // ke: la mano aperta; nel Pinnacolo a e b sono i testi scritti, nella Scopa w[k] manca finché non si sceglie
 function openMano(h){
   const p=S.plays[h]&&clone(S.plays[h]);
-  ke={h,...(p||(G==='pinnacolo'?{a:who().map(()=>''),b:who().map(()=>'')}:{w:{},x:zero(),e:zero()}))};
+  ke={h,...(p||(G==='pinnacolo'?{a:who().map(()=>''),b:who().map(()=>''),s:zero(),q:zero(),w:{}}:{w:{},x:zero(),e:zero()}))};
   drawMano();$('dMano').showModal();
 }
 function drawMano(){
   $('kH').textContent=ke.h+'ª mano';$('kClear').hidden=!S.plays[ke.h];
-  const st=(f,t)=>`<h3>${t}</h3>`+who().map(i=>`<div class="ln${xl(i)}"><b>${nh(i)}</b><div class="st"><button data-f="${f}" data-i="${i}" data-d="-1" aria-label="Togli a ${esc(nm(i))}"${ke[f][i]>0?'':' disabled'}>−</button><span class="num">${ke[f][i]}</span><button data-f="${f}" data-i="${i}" data-d="1" aria-label="Aggiungi a ${esc(nm(i))}">+</button></div></div>`).join('');
+  const step=(f,i,t)=>`<div class="st"><button data-f="${f}" data-i="${i}" data-d="-1" aria-label="${t}: togli a ${esc(nm(i))}"${ke[f][i]>0?'':' disabled'}>−</button><span class="num">${ke[f][i]}</span><button data-f="${f}" data-i="${i}" data-d="1" aria-label="${t}: aggiungi a ${esc(nm(i))}">+</button></div>`;
+  const st=(f,t)=>`<h3>${t}</h3>`+who().map(i=>`<div class="ln${xl(i)}"><b>${nh(i)}</b>${step(f,i,t)}</div>`).join('');
+  const pick1=(k,t,no)=>`<h3>${t}</h3><div class="ch" role="group" aria-label="${t}">${[...who(),...(no?[-1]:[])].map(i=>`<button class="${i<0?'':xl(i)}" data-k="${k}" data-i="${i}" aria-pressed="${ke.w[k]===i}">${i<0?no:nh(i)}</button>`).join('')}</div>`;
   $('kP').innerHTML=ke.a
-   ?who().map(i=>`<div class="pn"><div class="ln${xl(i)}"><b>${nh(i)}</b><span class="num" id="kt${i}"></span></div>${[['a','Punti fatti'],['b','Da togliere']].map(([f,t])=>`<label>${t}<input id="k${f}${i}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="0" aria-label="${t}, ${esc(nm(i))}" value="${ke[f][i]||''}"></label>`).join('')}</div>`).join('')
-   :ITEMS.map(([k,t])=>`<h3>${t}</h3><div class="ch" role="group" aria-label="${t}">${[...who(),...(k==='s'?[]:[-1])].map(i=>`<button class="${i<0?'':xl(i)}" data-k="${k}" data-i="${i}" aria-pressed="${ke.w[k]===i}">${i<0?'Pari':nh(i)}</button>`).join('')}</div>`).join('')+st('x','Scope')+st('e','Altri punti (napola, re bello…)');
+   ?pick1('z',`Chi chiude? (${sgn(S.r.z)})`,'Nessuno')+who().map(i=>`<div class="pn"><div class="ln${xl(i)}"><b>${nh(i)}</b><span class="num" id="kt${i}"></span></div>${[['s','Pinnacoli semplici'],['q','Pinnacoli reali']].map(([f,t])=>`<div class="ln"><span>${t} <small>da ${S.r[f]}</small></span>${step(f,i,t)}</div>`).join('')}${[['a','Da aggiungere'],['b','Da togliere']].map(([f,t])=>`<label>${t}<input id="k${f}${i}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="0" aria-label="${t}, ${esc(nm(i))}" value="${esc(ke[f][i]||'')}"></label>`).join('')}</div>`).join('')
+   :ITEMS.map(([k,t])=>pick1(k,t,k==='s'?'':'Pari')).join('')+st('x','Scope')+st('e','Altri punti (napola, re bello…)');
   checkMano();
 }
 const pinNum=t=>String(t).trim()===''?0:/^\d{1,6}$/.test(String(t).trim())?+t:NaN;
 // la mano da salvare, oppure null se manca qualcosa
 function readMano(){
-  if(ke.a){const a=ke.a.map(pinNum),b=ke.b.map(pinNum);return[...a,...b].some(isNaN)||![...a,...b].some(Boolean)?null:{a,b}}
+  if(ke.a){const a=ke.a.map(pinNum),b=ke.b.map(pinNum);return[...a,...b].some(isNaN)||ke.w.z==null?null:{a,b,s:ke.s,q:ke.q,w:ke.w}}
   return ITEMS.every(([k])=>ke.w[k]!=null)?{w:ke.w,x:ke.x,e:ke.e}:null;
 }
 function checkMano(){
   const p=readMano(), miss=ke.a?0:ITEMS.filter(([k])=>ke.w[k]==null).map(([,t])=>t.toLowerCase());
-  if(ke.a)who().forEach(i=>{const v=pinNum(ke.a[i])-pinNum(ke.b[i]);$('kt'+i).textContent=isNaN(v)?'?':fmt(v)});
-  $('kLeft').textContent=p?'In questa mano: '+mScore(p).map((x,i)=>nm(i)+' '+fmt(x)).join(', '):ke.a?([...ke.a,...ke.b].some(t=>isNaN(pinNum(t)))?'Usa solo numeri interi.':'Scrivi i punti di chi ha giocato.'):'Manca: '+miss.join(', ');
+  if(ke.a)who().forEach(i=>{const v=mScore({...ke,a:ke.a.map(pinNum),b:ke.b.map(pinNum)})[i];$('kt'+i).textContent=isNaN(v)?'?':fmt(v)});
+  $('kLeft').textContent=p?'In questa mano: '+mScore(p).map((x,i)=>nm(i)+' '+fmt(x)).join(', '):ke.a?([...ke.a,...ke.b].some(t=>isNaN(pinNum(t)))?'Usa solo numeri interi.':'Scegli chi chiude, o Nessuno.'):'Manca: '+miss.join(', ');
   $('kSave').disabled=!p;
 }
 $('kP').addEventListener('click',e=>{
@@ -627,7 +645,7 @@ function start(d){
   for(const g in KEYS)try{const x=JSON.parse(localStorage.getItem(KEYS[g]));if(x&&x.plays)DB[g]=x}catch{}
   let g='king';try{const x=localStorage.getItem('gioco');if(x in KEYS)g=x}catch{}
   if(d&&d.DB){Object.assign(DB,d.DB);g=d.G}else if(d&&d.S)DB.king=d.S;
-  G='king';S=DB.king;update();pick(g);
+  G='king';S=DB.king;update();upPin();pick(g);
   if(d&&d.ed){ed=d.ed;showHand()}
   if(d&&d.re){re=d.re;drawFin();$('dRicco').showModal()}
   if(d&&d.ke){ke=d.ke;drawMano();$('dMano').showModal()}
