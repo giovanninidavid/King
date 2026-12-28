@@ -274,7 +274,7 @@ function drawTop(tot,any,roles){
   document.body.style.setProperty('--c',who().map(i=>`minmax(0,${xl(i)?1.7:1}fr)`).join(' '));
   // sul telefono le carte vanno a tre per riga; quelle che avanzano si allargano a due per riga
   const half=xs.length===5?xs.slice(3):xs.length===4?xs:[];
-  $('cards').innerHTML=tot.map((t,i)=>`<div class="card${red(i)}${xl(i)}${half.includes(i)?' half':''}"><div class="s">${ico('s'+i)}${any?(t===top?ico('cr'):`<b>${1+tot.filter(x=>low()?x<t:x>t).length}°</b>`):''}</div><div class="n">${esc(nm(i))}</div><div class="num">${fmt(t)}</div>${roles?`<div class="ro">${roles[i]}${roles[i]&&art(roles[i])}</div>`:''}</div>`).join('');
+  $('cards').innerHTML=tot.map((t,i)=>`<div class="card${red(i)}${xl(i)}${half.includes(i)?' half':''}"><div class="s">${ico('s'+i)}${any?(t===top?ico('cr'):`<b>${1+tot.filter(x=>low()?x<t:x>t).length}°</b>`):''}</div><div class="n">${esc(nm(i))}</div><div class="num">${fmt(t)}</div>${roles?`<div class="ro">${roles[i]}</div>`:''}</div>`).join('');
   $('swap').hidden=true;
   $('setup').hidden=S.on; $('game').hidden=!S.on; $('acts').hidden=!S.on;
   document.querySelectorAll('#games button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
@@ -434,16 +434,18 @@ $('rReset').onclick=()=>{const prev=clone(S);S.r={...RULES};$('dRules').close();
 
 /* ---- ricco ricchissimo ---- */
 const ROLES={4:['Ricchissimo','Ricco','Povero','Poverissimo'],5:['Ricchissimo','Ricco','Borghese','Povero','Poverissimo'],6:['Ricchissimo','Ricco','Borghese','Borghese','Povero','Poverissimo']};
-// un disegno per ruolo, dal più ricco al più povero: mucchio di soldi, un po' di soldi, bombetta, una monetina, portafoglio vuoto con la mosca
+// un disegno per ruolo, dal più ricco al più povero: mucchio di soldi, un po' di soldi, bombetta (rovinata per il secondo borghese), due monetine, portafoglio vuoto con la mosca
 const bill=(x,y,a=0)=>`<use href="#bl" x="${x}" y="${y}" width="30" height="17" transform="rotate(${a} ${x+15} ${y+8})"/>`, coin=(x,y)=>`<use href="#co" x="${x}" y="${y}" width="14" height="14"/>`;
 const ART={
   Ricchissimo:[92,bill(10,8,-24)+bill(52,8,24)+bill(31,0)+bill(20,11,-8)+bill(43,11,8)+bill(31,16)+coin(1,21)+coin(11,22)+coin(6,13)+coin(77,21)+coin(67,22)+coin(72,13)+coin(24,23)+coin(54,23)],
   Ricco:[50,bill(6,8,-10)+bill(12,14,6)+coin(1,21)+coin(36,21)],
   Borghese:[44,'<path d="M10 25C9 11 13 4 22 4s13 7 12 21z" fill="#3a3035"/><path d="M9.800 19h24.400l.2 6H9.600z" fill="#b80f2a"/><path d="M2 21c3 3 7 4 20 4s17-1 20-4c1 6-5 10-20 10S1 27 2 21z" fill="#3a3035"/>'],
-  Povero:[20,coin(3,17)],
+  Borghese2:[46,'<g transform="rotate(-8 23 22)"><path d="M11 25C10 13 13 7 20 6l3 3 3-3c7 1 10 8 9 19z" fill="#5d5257"/><path d="M20 6c1-4 7-6 11-4l-4 5-4 2z" fill="#7d7076" stroke="#3a3035" stroke-width=".8"/><path d="M10.800 19h24.400l.2 6H10.600z" fill="#b0525f"/><path d="M31 19l3 0-2 6h-3z" fill="#5d5257"/><path d="M3 21c3 3 7 4 20 4s17-1 20-4c1 4-1 7-6 9l-3-4-2 5c-3 .5-6 .5-9 .5C9 31.500 2 27 3 21z" fill="#5d5257"/><rect x="15" y="10" width="8" height="8" rx="1" fill="#e0a83c" stroke="#3a3035" stroke-width="1.100" stroke-dasharray="1.600 1.100" transform="rotate(-10 19 14)"/><path d="M27 12l4 4M31 12l-4 4" stroke="#f1e6da" stroke-width="1.300" stroke-linecap="round"/></g>'],
+  Povero:[46,'<path d="M3 26v4c0 3 5 5 11 5s11-2 11-5v-4z" fill="#b87a12" stroke="#7a4f06" stroke-width="1.200"/><path d="M7 30.500v3M11 31.500v3M15 31.500v3M20 30.500v3" stroke="#7a4f06"/><ellipse cx="14" cy="26" rx="11" ry="5" fill="#f7c948" stroke="#7a4f06" stroke-width="1.200"/><ellipse cx="14" cy="26" rx="7.500" ry="3" fill="none" stroke="#b87a12"/><g transform="rotate(14 34 24)"><ellipse cx="36.500" cy="24" rx="6.500" ry="10" fill="#b87a12" stroke="#7a4f06" stroke-width="1.200"/><ellipse cx="33" cy="24" rx="6.500" ry="10" fill="#f7c948" stroke="#7a4f06" stroke-width="1.200"/><ellipse cx="33" cy="24" rx="4" ry="7" fill="none" stroke="#b87a12"/><path d="M33 20v8" stroke="#7a4f06" stroke-width="1.800" stroke-linecap="round"/></g>'],
   Poverissimo:[58,'<path d="M4 15 30 9l5 6z" fill="#6e4322"/><rect x="2" y="15" width="35" height="19" rx="3" fill="#a56a38" stroke="#5a3417" stroke-width="1.500"/><path d="M5 18.500h29M5 30.500h29" stroke="#e0b489" stroke-dasharray="2 2"/><rect x="28" y="21" width="10" height="7" rx="2" fill="#6e4322"/><path d="M31 9c2-7 8 1 10-4" fill="none" stroke="#6b5559" stroke-width="1.200" stroke-dasharray="1.500 2"/><ellipse cx="47" cy="5" rx="4" ry="2.400" fill="#c9d3da" stroke="#56636c" stroke-width=".8" transform="rotate(-50 47 5)"/><ellipse cx="52" cy="6" rx="4" ry="2.400" fill="#c9d3da" stroke="#56636c" stroke-width=".8" transform="rotate(-100 52 6)"/><ellipse cx="48" cy="10" rx="4.500" ry="3" fill="#2b2326"/><circle cx="53" cy="10.500" r="2.200" fill="#b80f2a"/>']
 };
-const art=t=>`<svg class="mon" viewBox="0 0 ${ART[t][0]} 36" aria-hidden="true">${ART[t][1]}</svg>`;
+// ruolo e disegno di chi arriva al posto k (da 0)
+const role=k=>{const t=ROLES[S.n][k],[w,d]=ART[S.n===6&&k===3?'Borghese2':t];return`${t}<svg class="mon" viewBox="0 0 ${w} 36" aria-hidden="true">${d}</svg>`};
 const nextFin=()=>Object.keys(S.plays).length+1;
 function drawRicco(){
   const run=who().map(()=>0), k=nextFin()-1, last=S.plays[k], rows=[];
@@ -451,7 +453,7 @@ function drawRicco(){
     const o=S.plays[h], pts=who().map(i=>S.r[S.n][o.indexOf(i)]);
     rows.unshift(`<button class="row" data-h="${h}"><b>${h}ª mano<small>Ricchissimo ${esc(nm(o[0]))}, poverissimo ${esc(nm(o[S.n-1]))}</small></b>${pts.map((x,i)=>`<span class="${xl(i)}">${fmt(run[i]+=x)}<small>${sgn(x)}</small></span>`).join('')}</button>`);
   }
-  drawTop(run,k,who().map(i=>last?ROLES[S.n][last.indexOf(i)]:''));
+  drawTop(run,k,who().map(i=>last?role(last.indexOf(i)):''));
   $('list').innerHTML=headRow('Mano')+rows.join('');
   $('status').textContent=k?`${k===1?'1 mano giocata':k+' mani giocate'}. In testa, con meno punti: ${lead(run).who}.`:'A fine mano si segna l’ordine in cui avete finito le carte. Vince chi ha meno punti.';
   $('bNext').hidden=false;$('bNext').textContent=`Segna la ${k+1}ª mano`;
@@ -467,7 +469,7 @@ const fullFin=()=>re.o.length===S.n-1?[...re.o,who().find(i=>!re.o.includes(i))]
 function drawFin(){
   const o=fullFin(), done=o.length===S.n;
   $('pH').textContent=re.h+'ª mano';
-  $('pP').innerHTML=who().map(i=>{const k=o.indexOf(i);return`<button class="fin${xl(i)}" data-i="${i}" aria-pressed="${k>=0}"${done&&k===S.n-1?' disabled':''}><span class="num">${k<0?'':k+1+'°'}</span><b>${esc(nm(i))}</b><span class="rl">${k<0?'':ROLES[S.n][k]+art(ROLES[S.n][k])}</span></button>`}).join('');
+  $('pP').innerHTML=who().map(i=>{const k=o.indexOf(i);return`<button class="fin${xl(i)}" data-i="${i}" aria-pressed="${k>=0}"${done&&k===S.n-1?' disabled':''}><span class="num">${k<0?'':k+1+'°'}</span><b>${esc(nm(i))}</b><span class="rl">${k<0?'':role(k)}</span></button>`}).join('');
   $('pLeft').textContent=done?'Ordine completo.':`Chi finisce ${o.length?'adesso':'per primo'}? Sarà: ${ROLES[S.n][o.length].toLowerCase()}.`;
   $('pSave').disabled=!done;
   $('pClear').hidden=!S.plays[re.h];
