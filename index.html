@@ -2,8 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Segnapunti King, Wist e Ricco</title>
-<meta name="claude:search" content="Segnapunti per tre giochi di carte: King e Wist in quattro, Ricco e povero (Presidente) in quattro, cinque o sei. Si segnano le mani e il totale progressivo si calcola da solo; nel Ricco si toccano i nomi nell’ordine in cui finiscono le carte. I punteggi si correggono e i valori si cambiano. Fascia rossa con una carta da gioco per giocatore e logo Giovannini Engineering Software in fondo. Scorekeeper for King, Whist (Oh Hell) and President.">
+<title>Segnapunti King, Wist e Ricco Ricchissimo</title>
+<meta name="claude:search" content="Segnapunti per tre giochi di carte: King e Wist in quattro, Ricco Ricchissimo (Presidente) in quattro, cinque o sei. Si segnano le mani e il totale progressivo si calcola da solo; nel terzo si toccano i nomi nell’ordine in cui finiscono le carte e ogni ruolo ha il suo disegno, dai mucchi di soldi al portafoglio vuoto. I punteggi si correggono e i valori si cambiano. Fascia rossa con una carta da gioco per giocatore e logo Giovannini Engineering Software in fondo. Scorekeeper for King, Whist (Oh Hell) and President.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icona-180.png">
@@ -23,6 +23,7 @@ header{background:var(--red);color:#fff;padding-block:22px 26px}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #games button{font:800 30px/1 Rokkitt,Rockwell,Georgia,serif;min-height:50px}
+#games [data-g=ricco]{font-size:19px;padding-block:4px}
 #games [aria-pressed=true]{background:#fff;color:#b80f2a;border-color:#fff}
 #wT2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 #wT2 button{font-size:19px}
@@ -92,8 +93,12 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .cards:has(.xl) .card:not(.xl) .n{margin-inline:-6px;font-size:23px}
 .pl.xl{grid-template-columns:minmax(0,1fr) 100px}.pl.m.xl{grid-template-columns:56px minmax(0,1fr)}
 }
-/* ricco e povero: da 4 a 6 giocatori */
+/* ricco ricchissimo: da 4 a 6 giocatori */
 .card .ro{color:#6b5559;font-weight:600;font-size:15px;line-height:1.3;min-height:1.3em;margin-inline:-6px;white-space:nowrap}
+.card svg.mon,.mon{display:block;width:auto;max-width:100%;height:34px;aspect-ratio:auto;margin:3px auto 0}
+.card.xl svg.mon{height:46px}
+.fin .rl{text-align:center;line-height:1.2;font-size:15px}
+.fin .rl .mon{background:#fff;border-radius:6px;padding:2px 6px;box-sizing:content-box;height:26px}
 #nP{border:0;padding:0;margin:0 0 18px}
 #nP legend{font-weight:600;padding:0;margin-bottom:6px}
 #nP div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -160,11 +165,13 @@ dialog>p{color:var(--soft);margin-bottom:12px}
 <symbol id="s3" viewBox="0 0 32 32"><path d="M16 2a6.500 6.500 0 0 0-5 10.600A6.500 6.500 0 1 0 14 22c0 4-1 6-4 8h12c-3-2-4-4-4-8a6.500 6.500 0 1 0 3-9.400A6.500 6.500 0 0 0 16 2z"/></symbol>
 <symbol id="s4" viewBox="0 0 32 32"><path d="M16 2l4.200 9.300 10.100 1.100-7.500 6.800 2.100 10L16 24.100 7.100 29.200l2.100-10L1.700 12.400l10.100-1.100z"/></symbol>
 <symbol id="s5" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M16 2a14 14 0 1 0 0 28 14 14 0 0 0 0-28zm0 5a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 4.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z"/></symbol>
+<symbol id="bl" viewBox="0 0 30 17"><rect x=".7" y=".7" width="28.600" height="15.600" rx="2" fill="#4f9d5d" stroke="#1f5a2e" stroke-width="1.400"/><rect x="3.600" y="3.600" width="22.800" height="9.800" rx="1" fill="none" stroke="#d5f0d6"/><circle cx="15" cy="8.500" r="3.400" fill="#d5f0d6"/></symbol>
+<symbol id="co" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.200" fill="#f2b92c" stroke="#94620a" stroke-width="1.400"/><circle cx="7" cy="7" r="3.500" fill="none" stroke="#94620a"/></symbol>
 <symbol id="cr" viewBox="0 0 32 32"><path d="M3 9l7 6 6-10 6 10 7-6-3 17H6z"/></symbol>
 </svg>
 
 <header><div class="wrap">
-  <div class="top"><h1 class="sr">Segnapunti</h1><div class="acts" id="games"><button data-g="king">King</button><button data-g="wist">Wist</button><button data-g="ricco">Ricco</button></div><div class="acts" id="acts">
+  <div class="top"><h1 class="sr">Segnapunti</h1><div class="acts" id="games"><button data-g="king">King</button><button data-g="wist">Wist</button><button data-g="ricco">Ricco<br>Ricchissimo</button></div><div class="acts" id="acts">
     <button id="bNames">Nomi</button><button id="bVals">Valori</button><button id="bNew">Nuova partita</button>
   </div></div>
   <div class="cards" id="cards"></div>
@@ -224,7 +231,7 @@ const fresh=()=>({v:3,names:['','','',''],on:false,hands:clone(DEF),plays:{}});
 // Wist: plays[giro] = {d:[4 dichiarate], f:[4 fatte] oppure null, u:chi ha dichiarato per ultimo}; il giro n si gioca con n carte
 const RULES={n:1,p:2,m:2,last:13};
 const freshW=()=>({names:['','','',''],on:false,r:{...RULES},plays:{}});
-// Ricco e povero: n = giocatori (4-6); plays[mano] = giocatori nell'ordine in cui hanno finito le carte;
+// Ricco Ricchissimo: n = giocatori (4-6); plays[mano] = giocatori nell'ordine in cui hanno finito le carte;
 // r[n] = punti per posto. Vince chi ha meno punti
 const PTS={4:[1,2,3,4],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
 const freshR=()=>({n:4,names:['','','','','',''],on:false,r:clone(PTS),plays:{}});
@@ -267,7 +274,7 @@ function drawTop(tot,any,roles){
   document.body.style.setProperty('--c',who().map(i=>`minmax(0,${xl(i)?1.7:1}fr)`).join(' '));
   // sul telefono le carte vanno a tre per riga; quelle che avanzano si allargano a due per riga
   const half=xs.length===5?xs.slice(3):xs.length===4?xs:[];
-  $('cards').innerHTML=tot.map((t,i)=>`<div class="card${red(i)}${xl(i)}${half.includes(i)?' half':''}"><div class="s">${ico('s'+i)}${any?(t===top?ico('cr'):`<b>${1+tot.filter(x=>low()?x<t:x>t).length}°</b>`):''}</div><div class="n">${esc(nm(i))}</div><div class="num">${fmt(t)}</div>${roles?`<div class="ro">${roles[i]}</div>`:''}</div>`).join('');
+  $('cards').innerHTML=tot.map((t,i)=>`<div class="card${red(i)}${xl(i)}${half.includes(i)?' half':''}"><div class="s">${ico('s'+i)}${any?(t===top?ico('cr'):`<b>${1+tot.filter(x=>low()?x<t:x>t).length}°</b>`):''}</div><div class="n">${esc(nm(i))}</div><div class="num">${fmt(t)}</div>${roles?`<div class="ro">${roles[i]}${roles[i]&&art(roles[i])}</div>`:''}</div>`).join('');
   $('swap').hidden=true;
   $('setup').hidden=S.on; $('game').hidden=!S.on; $('acts').hidden=!S.on;
   document.querySelectorAll('#games button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
@@ -425,8 +432,18 @@ $('rL').addEventListener('input',e=>{
 $('rL').addEventListener('change',drawRules);
 $('rReset').onclick=()=>{const prev=clone(S);S.r={...RULES};$('dRules').close();commit();toast('Valori iniziali ripristinati',prev)};
 
-/* ---- ricco e povero ---- */
+/* ---- ricco ricchissimo ---- */
 const ROLES={4:['Ricchissimo','Ricco','Povero','Poverissimo'],5:['Ricchissimo','Ricco','Borghese','Povero','Poverissimo'],6:['Ricchissimo','Ricco','Borghese','Borghese','Povero','Poverissimo']};
+// un disegno per ruolo, dal più ricco al più povero: mucchio di soldi, un po' di soldi, bombetta, una monetina, portafoglio vuoto con la mosca
+const bill=(x,y,a=0)=>`<use href="#bl" x="${x}" y="${y}" width="30" height="17" transform="rotate(${a} ${x+15} ${y+8})"/>`, coin=(x,y)=>`<use href="#co" x="${x}" y="${y}" width="14" height="14"/>`;
+const ART={
+  Ricchissimo:[92,bill(10,8,-24)+bill(52,8,24)+bill(31,0)+bill(20,11,-8)+bill(43,11,8)+bill(31,16)+coin(1,21)+coin(11,22)+coin(6,13)+coin(77,21)+coin(67,22)+coin(72,13)+coin(24,23)+coin(54,23)],
+  Ricco:[50,bill(6,8,-10)+bill(12,14,6)+coin(1,21)+coin(36,21)],
+  Borghese:[44,'<path d="M10 25C9 11 13 4 22 4s13 7 12 21z" fill="#3a3035"/><path d="M9.800 19h24.400l.2 6H9.600z" fill="#b80f2a"/><path d="M2 21c3 3 7 4 20 4s17-1 20-4c1 6-5 10-20 10S1 27 2 21z" fill="#3a3035"/>'],
+  Povero:[20,coin(3,17)],
+  Poverissimo:[58,'<path d="M4 15 30 9l5 6z" fill="#6e4322"/><rect x="2" y="15" width="35" height="19" rx="3" fill="#a56a38" stroke="#5a3417" stroke-width="1.500"/><path d="M5 18.500h29M5 30.500h29" stroke="#e0b489" stroke-dasharray="2 2"/><rect x="28" y="21" width="10" height="7" rx="2" fill="#6e4322"/><path d="M31 9c2-7 8 1 10-4" fill="none" stroke="#6b5559" stroke-width="1.200" stroke-dasharray="1.500 2"/><ellipse cx="47" cy="5" rx="4" ry="2.400" fill="#c9d3da" stroke="#56636c" stroke-width=".8" transform="rotate(-50 47 5)"/><ellipse cx="52" cy="6" rx="4" ry="2.400" fill="#c9d3da" stroke="#56636c" stroke-width=".8" transform="rotate(-100 52 6)"/><ellipse cx="48" cy="10" rx="4.500" ry="3" fill="#2b2326"/><circle cx="53" cy="10.500" r="2.200" fill="#b80f2a"/>']
+};
+const art=t=>`<svg class="mon" viewBox="0 0 ${ART[t][0]} 36" aria-hidden="true">${ART[t][1]}</svg>`;
 const nextFin=()=>Object.keys(S.plays).length+1;
 function drawRicco(){
   const run=who().map(()=>0), k=nextFin()-1, last=S.plays[k], rows=[];
@@ -450,7 +467,7 @@ const fullFin=()=>re.o.length===S.n-1?[...re.o,who().find(i=>!re.o.includes(i))]
 function drawFin(){
   const o=fullFin(), done=o.length===S.n;
   $('pH').textContent=re.h+'ª mano';
-  $('pP').innerHTML=who().map(i=>{const k=o.indexOf(i);return`<button class="fin${xl(i)}" data-i="${i}" aria-pressed="${k>=0}"${done&&k===S.n-1?' disabled':''}><span class="num">${k<0?'':k+1+'°'}</span><b>${esc(nm(i))}</b><span>${k<0?'':ROLES[S.n][k]}</span></button>`}).join('');
+  $('pP').innerHTML=who().map(i=>{const k=o.indexOf(i);return`<button class="fin${xl(i)}" data-i="${i}" aria-pressed="${k>=0}"${done&&k===S.n-1?' disabled':''}><span class="num">${k<0?'':k+1+'°'}</span><b>${esc(nm(i))}</b><span class="rl">${k<0?'':ROLES[S.n][k]+art(ROLES[S.n][k])}</span></button>`}).join('');
   $('pLeft').textContent=done?'Ordine completo.':`Chi finisce ${o.length?'adesso':'per primo'}? Sarà: ${ROLES[S.n][o.length].toLowerCase()}.`;
   $('pSave').disabled=!done;
   $('pClear').hidden=!S.plays[re.h];
