@@ -1,6 +1,6 @@
-# King, Wist e Ricco Ricchissimo
+# Segnapunti giochi di carte
 
-Segnapunti per tre giochi di carte: King e Wist in quattro, Ricco Ricchissimo in quattro, cinque o sei. Si passa da uno all'altro con i pulsanti in alto; ogni gioco ha i suoi nomi e la sua partita.
+Segnapunti per sei giochi di carte: King, Wist, Ricco Ricchissimo, Scopa, Scopone e Pinnacolo. Si passa da uno all'altro con i pulsanti in alto; ogni gioco ha i suoi nomi e la sua partita.
 
 ## King
 
@@ -25,6 +25,20 @@ Segnapunti per tre giochi di carte: King e Wist in quattro, Ricco Ricchissimo in
 - Punti pari al posto: 1 al ricchissimo, fino a 4, 5 o 6 al poverissimo. Vince chi ne ha meno
 - Dopo ogni mano compaiono i ruoli, ognuno con il suo disegno, e gli scambi di carte per la mano successiva
 - Nessun limite di mani; ogni mano si può correggere o eliminare e i punti si cambiano da "Valori"
+
+## Scopa e Scopone
+
+- Scopa in due, in tre o in quattro a coppie, a 11 punti; Scopone in quattro a coppie, a 21
+- Per ogni mano si sceglie chi prende carte, denari, settebello e primiera, poi si contano le scope
+- "Altri punti" serve per napola, re bello e varianti simili
+- In parità al traguardo si gioca un'altra mano
+
+## Pinnacolo
+
+- In due, in tre o in quattro a coppie, a 1500 punti
+- Per ogni mano si scrivono i punti fatti e quelli da togliere
+
+In tutti e tre i giochi il traguardo si cambia da "Valori".
 
 ## Uso
 
