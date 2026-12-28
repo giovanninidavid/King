@@ -44,6 +44,7 @@ In tutti e tre i giochi i valori e il traguardo si cambiano da "Valori".
 
 - Da 2 a 6 giocatori, 13 caselle a testa
 - Si può giocare con i dadi dell'app: tre tiri a turno, toccando i dadi da tenere
+- Si può giocare contro il computer: basta premere "Computer" accanto a uno o più nomi
 - Con i dadi veri si toccano i cinque dadi usciti. In tutti e due i casi l'app mostra quanto vale ogni casella libera
 - In alternativa si tocca una casella e si scelgono i punti
 - Bonus di 35 con almeno 63 punti nelle caselle da uno a sei; 100 punti per ogni Yahtzee in più
