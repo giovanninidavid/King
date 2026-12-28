@@ -172,6 +172,12 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 #yP .dd button,#yP .kd button{padding:4px;display:grid;place-items:center;min-height:54px}
 #yP .dd .die{width:46px;height:46px}#yP .kd .die{width:38px;height:38px}
 #yP .dd button:disabled{opacity:1;background:none;border:2px dashed var(--line)}
+#yP .dd button{align-content:center;gap:3px;font-size:13px;line-height:1.1;min-height:74px}
+#yP .go1{width:100%;font-size:20px;min-height:56px;margin-bottom:14px}
+#yP .or{margin-bottom:8px}
+.spin .die{animation:spin .3s linear infinite}
+@keyframes spin{25%{transform:translateY(-7px) rotate(80deg)}50%{transform:rotate(180deg)}75%{transform:translateY(5px) rotate(280deg)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin .die{animation:none}}
 #yP .cc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #yP .cc button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;text-align:left;line-height:1.15}
 #yP .cc .num{font-size:24px}
@@ -304,7 +310,8 @@ const freshR=()=>({n:4,names:['','','','','',''],on:false,r:clone(PTS),plays:{}}
 // In quattro si gioca a coppie: names 0-1 la prima, 2-3 la seconda, e plays ha un valore per coppia
 const ONE={c:1,d:1,s:1,p:1}, PIN={s:500,q:1000,z:100,t:1500};
 const freshP=(n,r)=>({n,names:['','','',''],on:false,r,plays:{}});
-// Yahtzee: plays['giocatore-casella'] = somma dei dadi, oppure 1/0 (fatto o no) per f,c,l,y, oppure quanti Yahtzee in più per x
+// Yahtzee: plays['giocatore-casella'] = somma dei dadi, oppure 1/0 (fatto o no) per f,c,l,y, oppure quanti Yahtzee in più per x;
+// now = turno giocato con i dadi dell'app: {i giocatore, d dadi, k quali si tengono, n tiri fatti}
 const YR={f:25,c:30,l:40,y:50,x:100,m:63,b:35};
 const DB={king:fresh(),wist:freshW(),ricco:freshR(),scopa:freshP(2,{...ONE,t:11}),scopone:freshP(4,{...ONE,t:21}),pinnacolo:freshP(2,{...PIN}),yahtzee:{...freshP(2,{...YR}),names:['','','','','','']}};
 // quanti si può essere; negli altri giochi si è sempre in quattro
@@ -662,6 +669,7 @@ const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 const die=v=>`<svg class="die" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5"/>${PIPS[v].map(p=>`<circle cx="${6+p%3*6}" cy="${6+Math.floor(p/3)*6}" r="2.200"/>`).join('')}</svg>`;
 function drawYa(){
   const tot=who().map(yTot), any=Object.keys(S.plays).length, end=who().every(i=>filled(i)===13), t=turn();
+  if(S.now&&(end||S.now.i!==t))delete S.now;
   drawTop(tot,any);
   const row=(b,f)=>`<div class="yr"><b>${b}</b>${who().map(f).join('')}</div>`;
   const box=c=>i=>{const v=cell(i,c);return`<button class="${v==null?'no':''}${xl(i)}" data-c="${c}" data-i="${i}" aria-label="${cname(c)}, ${esc(nm(i))}: ${v==null?'vuota':worth(c,v)}">${v==null?'':worth(c,v)}</button>`};
@@ -669,7 +677,7 @@ function drawYa(){
   rows.splice(6,0,row('Bonus '+S.r.b,i=>`<span>${upper(i)>=S.r.m?'<b>+'+S.r.b+'</b>':upper(i)+'/'+S.r.m}</span>`));
   $('list').innerHTML=`<div class="yr hd" aria-hidden="true"><b></b>${who().map(i=>`<span class="${xl(i)}">${nh(i)}</span>`).join('')}</div>`+rows.join('')+row('Yahtzee in più',box('x'));
   $('status').textContent=end?win(tot):`Tocca a ${nm(t)}, turno ${filled(t)+1} di 13.${any?' In testa: '+lead(tot).who+'.':''}`;
-  $('bNext').hidden=end;$('bNext').textContent='Segna i dadi di '+nm(t);
+  $('bNext').hidden=end;$('bNext').textContent=(S.now?'Continua il turno di ':'Gioca il turno di ')+nm(t);
 }
 // punti di un lancio in una casella; con uno Yahtzee in più, a casella del numero già piena, full e scale valgono comunque (jolly)
 function roll(i,c,d){
@@ -678,12 +686,34 @@ function roll(i,c,d){
   if(+c)return n(+c)*c;
   return {t:most>=3?sum(d):0,k:most>=4?sum(d):0,h:sum(d),f:+(joker||cnt.includes(3)&&cnt.includes(2)),c:+(joker||run(4)),l:+(joker||run(5)),y:+(most===5)}[c];
 }
-const extra=()=>ye.d.length===5&&new Set(ye.d).size===1&&cell(ye.i,'y')===1;
+const live=()=>!ye.c&&S.now?.i===ye.i, dadi=()=>live()?S.now.d:ye.d;
+const extra=()=>dadi().length===5&&new Set(dadi()).size===1&&cell(ye.i,'y')===1;
 // ye: {i giocatore, c casella toccata oppure null, d dadi usciti}
 function openYa(i,c=null){ye={i,c,d:[]};drawDadi();$('dDadi').showModal()}
+const TIRI=3, d6=()=>crypto.getRandomValues(new Uint32Array(1))[0]%6+1;
+let spin=0;
+// il risultato è deciso e salvato subito, poi i dadi girano: chiudere la finestra non fa ritirare
+function tira(){
+  const o=S.now?.i===ye.i?S.now:{i:ye.i,d:[0,0,0,0,0],k:[false,false,false,false,false],n:0};
+  if(spin||o.n>=TIRI||o.k.every(Boolean))return;
+  S.now={...o,d:o.d.map((v,j)=>o.k[j]?v:d6()),n:o.n+1};commit();
+  const me=spin=Date.now();drawDadi();
+  const t=setInterval(()=>$('yP').querySelectorAll('.spin').forEach(b=>b.innerHTML=die(d6())),90);
+  setTimeout(()=>{clearInterval(t);if(spin!==me)return;spin=0;if(ye&&!ye.c){drawDadi();($('bTira').disabled?$('yP').querySelector('[data-k]'):$('bTira')).focus()}},700);
+}
+const boxes=(i,d)=>`<div class="cc">${CATS.filter(([k])=>cell(i,k)==null).map(([k,n])=>{const v=worth(k,roll(i,k,d));return`<button class="${v&&!spin?'':'z'}" data-k="${k}"${spin?' disabled':''}>${n}<span class="num">${spin?'':v}</span></button>`}).join('')}</div>`;
+const more=()=>!spin&&extra()?`<p>Yahtzee in più: altri ${S.r.x} punti.</p>`:'';
+function drawLive(){
+  const {i,d,k,n}=S.now, left=k.filter(x=>!x).length, last=n>=TIRI;
+  $('yH').textContent='Turno di '+nm(i);$('yClear').hidden=true;
+  $('yP').innerHTML=`<p>Tiro ${n} di ${TIRI}. ${last?'Scegli la casella.':'Tocca i dadi da tenere e ritira gli altri, oppure scegli già la casella.'}</p>
+<div class="dd">${d.map((v,j)=>spin&&!k[j]?`<button class="spin" tabindex="-1" aria-label="Il dado gira">${die(v)}</button>`:`<button data-t="${j}" aria-pressed="${k[j]}" aria-label="Dado ${j+1}: ${v}${k[j]?', tenuto':''}">${die(v)}<span>${last?'':k[j]?'tenuto':'tieni'}</span></button>`).join('')}</div>
+<button class="main go1" id="bTira"${last||spin||!left?' disabled':''}>${last?'Tiri finiti':spin?'I dadi girano…':!left?'Li tieni tutti':left===5?'Ritira tutti i dadi':left===1?'Ritira 1 dado':`Ritira ${left} dadi`}</button>${more()}${boxes(i,d)}`;
+}
 function drawDadi(){
+  if(live())return drawLive();
   const {i,c,d}=ye;
-  $('yH').textContent=c?`${cname(c)}, ${nm(i)}`:'Dadi di '+nm(i);
+  $('yH').textContent=c?`${cname(c)}, ${nm(i)}`:'Turno di '+nm(i);
   $('yClear').hidden=!c||cell(i,c)==null;
   if(c){
     const vs=c==='x'?[0,1,2,3,4,5]:FLAG.includes(c)?[0,1]:+c?[0,1,2,3,4,5].map(x=>x*c):[0,...Array.from({length:26},(_,x)=>x+5)];
@@ -691,27 +721,30 @@ function drawDadi(){
     return;
   }
   const full=d.length===5;
-  $('yP').innerHTML=`<p>${full?'Scegli la casella. Per cambiare un dado, toccalo.':'Tocca i cinque dadi usciti.'}</p><div class="dd">${[0,1,2,3,4].map(k=>d[k]?`<button data-x="${k}" aria-label="Togli il ${d[k]}">${die(d[k])}</button>`:'<button disabled aria-label="Dado da segnare"></button>').join('')}</div>`
-   +(full?(extra()?`<p>Yahtzee in più: altri ${S.r.x} punti.</p>`:'')+`<div class="cc">${CATS.filter(([k])=>cell(i,k)==null).map(([k,n])=>{const v=worth(k,roll(i,k,d));return`<button class="${v?'':'z'}" data-k="${k}">${n}<span class="num">${v}</span></button>`}).join('')}</div>`
-    :`<div class="kd">${[1,2,3,4,5,6].map(v=>`<button data-a="${v}" aria-label="Aggiungi un ${v}">${die(v)}</button>`).join('')}</div>`);
+  $('yP').innerHTML=(d.length?'':`<button class="main go1" id="bTira">Tira i dadi</button><p class="or">Se invece usate dadi veri, tocca i cinque dadi usciti:</p>`)
+   +(d.length?`<p>${full?'Scegli la casella. Per cambiare un dado, toccalo.':'Tocca i cinque dadi usciti.'}</p><div class="dd">${[0,1,2,3,4].map(k=>d[k]?`<button data-x="${k}" aria-label="Togli il ${d[k]}">${die(d[k])}</button>`:'<button disabled aria-label="Dado da segnare"></button>').join('')}</div>`:'')
+   +(full?more()+boxes(i,d):`<div class="kd">${[1,2,3,4,5,6].map(v=>`<button data-a="${v}" aria-label="Aggiungi un ${v}">${die(v)}</button>`).join('')}</div>`);
 }
 $('yP').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  const {a,x,k,v}=b.dataset,i=ye.i;
+  const {a,x,k,v,t}=b.dataset,i=ye.i;
+  if(b.id==='bTira')return tira();
+  if(spin)return;
+  if(t){if(S.now.n<TIRI){S.now.k[t]=!S.now.k[t];save();drawDadi();$('yP').querySelector(`[data-t="${t}"]`).focus()}return}
   if(a){ye.d.push(+a);drawDadi();$('yP').querySelector(ye.d.length<5?`[data-a="${a}"]`:'[data-k]').focus();return}
   if(x){ye.d.splice(+x,1);drawDadi();$('yP').querySelector('[data-a]').focus();return}
   const prev=clone(S);
   if(k){
-    const more=extra(),p=roll(i,k,ye.d);
-    if(more)S.plays[i+'-x']=(cell(i,'x')||0)+1;
-    S.plays[i+'-'+k]=p;$('dDadi').close();commit();toast(`${nm(i)}: ${cname(k)} ${worth(k,p)}${more?' +'+S.r.x:''}`,prev);
+    const ex=extra(),p=roll(i,k,dadi());
+    if(ex)S.plays[i+'-x']=(cell(i,'x')||0)+1;
+    S.plays[i+'-'+k]=p;delete S.now;$('dDadi').close();commit();toast(`${nm(i)}: ${cname(k)} ${worth(k,p)}${ex?' +'+S.r.x:''}`,prev);
   }else if(v){
     if(ye.c==='x'&&v==='0')delete S.plays[i+'-x'];else S.plays[i+'-'+ye.c]=+v;
     $('dDadi').close();commit();
   }
 });
 $('yClear').onclick=()=>{const prev=clone(S),t=cname(ye.c);delete S.plays[ye.i+'-'+ye.c];$('dDadi').close();commit();toast(t+': casella svuotata',prev)};
-$('dDadi').addEventListener('close',e=>{if(!e.target.open)ye=null});
+$('dDadi').addEventListener('close',e=>{if(!e.target.open){ye=null;spin=0}});
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)openYa(+b.dataset.i,b.dataset.c)});
 
 /* ---- scelta del gioco ---- */
@@ -737,7 +770,7 @@ function update(){
 }
 function askNames(){S.on=false;drawNames();$('bStart').textContent=Object.keys(S.plays).length?'Torna alla partita':'Inizia la partita';commit();$('nome0').focus()}
 $('bNames').onclick=askNames;
-$('bNew').onclick=()=>{const prev=clone(S);S.plays={};update();askNames();toast('Punti azzerati',prev)};
+$('bNew').onclick=()=>{const prev=clone(S);S.plays={};delete S.now;update();askNames();toast('Punti azzerati',prev)};
 $('tUndo').onclick=()=>{S=DB[G]=undo;$('toast').hidden=true;drawNames();commit()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
