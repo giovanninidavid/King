@@ -1,6 +1,6 @@
-# King e Wist
+# King, Wist e Ricco
 
-Segnapunti per due giochi di carte, per quattro giocatori. Si passa da uno all'altro con i pulsanti in alto; ogni gioco ha i suoi nomi e la sua partita.
+Segnapunti per tre giochi di carte: King e Wist in quattro, Ricco in quattro, cinque o sei. Si passa da uno all'altro con i pulsanti in alto; ogni gioco ha i suoi nomi e la sua partita.
 
 ## King
 
@@ -17,6 +17,14 @@ Segnapunti per due giochi di carte, per quattro giocatori. Si passa da uno all'a
 - Chi indovina prende 1 punto per ogni carta del giro più 2 per ogni mano dichiarata
 - Chi sbaglia perde 2 punti per ogni mano di differenza
 - Ogni giro si può correggere; punti e numero di giri si cambiano da "Valori"
+
+## Ricco (Ricchissimo, ricco, povero, poverissimo)
+
+- Da 4 a 6 giocatori: in cinque il terzo è il borghese, in sei lo sono il terzo e il quarto
+- A fine mano si toccano i nomi nell'ordine in cui hanno finito le carte; l'ultimo si aggiunge da solo
+- Punti pari al posto: 1 al ricchissimo, fino a 4, 5 o 6 al poverissimo. Vince chi ne ha meno
+- Dopo ogni mano compaiono i ruoli e gli scambi di carte per la mano successiva
+- Nessun limite di mani; ogni mano si può correggere o eliminare e i punti si cambiano da "Valori"
 
 ## Uso
 
